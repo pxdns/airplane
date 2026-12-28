@@ -6,7 +6,7 @@ import { flights, start, onTraffic, matches, left, now, note, status } from '../
 import { globe } from '../globe.js';
 
 let id = decodeURIComponent(location.hash.slice(1)).toUpperCase() || null, lines = 'all', q = '', G = null, flown = false;
-try { G = globe($('globe'), { pick: (f) => choose(f?.cs || null) }); } catch { $('gnote').textContent = 'This browser cannot show 3D graphics. The Flights page has the same data as a list.'; }
+try { G = globe($('globe'), { pick: (f) => choose(f?.cs || null) }); } catch { $('globe').hidden = true; $('gflat').hidden = false; }
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone, home = /Australia|Pacific/.test(zone) ? HUBS.sydney : /America/.test(zone) ? HUBS.newyork : /Asia/.test(zone) ? HUBS.singapore : HUBS.london; G?.look(home[1] * .6, home[2]);
 const all = () => [...flights.values()]; const paint = () => G?.set(all(), { lines, id: flights.has(id) ? id : null, q: q ? (f) => matches(f, q) : null });
 function choose(cs, fly_ = true) { id = cs; history.replaceState(null, '', cs ? `#${cs}` : location.pathname); paint(); panel(); const f = flights.get(cs); if (f && fly_ && G) { if (f.to) { const [a, b] = middle(f.from.lat, f.from.lon, f.to.lat, f.to.lon); G.go(a, b, f.km); } else { const [a, b] = now(f); G.go(a, b, 2500); } } else if (!cs) G?.home(); }

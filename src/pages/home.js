@@ -6,6 +6,9 @@ import { setStudio, theme as studioTheme, nudge, testFrames, frame } from '../st
 // Featured sheets
 const FEATURE = [
   ['conc', 'BAC and Aérospatiale', 'A passenger jet that cruised at twice the speed of sound. The airframe stretched 6 to 10 inches as it heated up.', '2,179', 'km/h, Mach 2.04'],
+  ['sr71', 'Lockheed', 'Set the world speed record on 28 July 1976, and no crewed jet has officially beaten it since.', '3,530', 'km/h, 28 July 1976'],
+  ['f4', 'McDonnell', 'A two-seat Navy fighter that took the world speed record from the Soviet Union in November 1961.', '2,585', 'km/h, 22 November 1961'],
+  ['xb70', 'North American', 'A Mach 3 bomber that folded its wingtips down to ride its own shock wave. Only two were built.', '3,309', 'km/h, near Mach 3.1'],
   ['a388', 'Airbus', 'Two full decks from nose to tail, on a wing almost 80 metres across.', '853', 'seats at its densest'],
   ['tu114', 'Tupolev', 'Swept wings and eight contra-rotating propellers, nearly keeping pace with the jets.', '870', 'km/h, on propellers'],
   ['dc3', 'Douglas', 'First flew on 17 December 1935, thirty-two years to the day after the Wright brothers.', '370', 'km/h, flat out'],

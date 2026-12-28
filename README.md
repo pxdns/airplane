@@ -1,9 +1,9 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="public/logo-dark.svg"><img src="public/logo-light.svg" alt="Firefly Air Race" width="420"></picture></p>
 
-<p align="center">Watch the world's airliners on a globe, compare your flight's speed, and race 137 real aircraft.</p>
+<p align="center">Watch the world's airliners on a globe, compare your flight's speed, and race 163 real aircraft.</p>
 
 <p align="center">
-<img alt="137 aircraft" src="https://img.shields.io/badge/aircraft-137-2742ff?style=flat-square&labelColor=17181a">
+<img alt="163 aircraft" src="https://img.shields.io/badge/aircraft-163-2742ff?style=flat-square&labelColor=17181a">
 <img alt="Live ADS-B data" src="https://img.shields.io/badge/live_data-ADS--B-2742ff?style=flat-square&labelColor=17181a">
 <img alt="three.js r147" src="https://img.shields.io/badge/three.js-r147-f3f3ee?style=flat-square&labelColor=17181a&logo=threedotjs&logoColor=white">
 <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-f3f3ee?style=flat-square&labelColor=17181a&logo=vite&logoColor=white">
@@ -24,16 +24,17 @@
 | [Flights](flights.html) | The same flights as a list you can search and sort by distance, speed, height or landing time |
 | [Compare](compare.html) | Type a flight number and see its speed right now against Concorde, the SR-71 or anything in the hangar |
 | [Nearby](nearby.html) | A scope of the airliners around one city |
-| [Hangar](hangar.html) | 137 aircraft with their figures |
-| [Race](fly.html) | Pick a callsign and a grid, then take off |
+| [Hangar](hangar.html) | 163 aircraft with their figures |
+| [Race](fly.html) | Pick your aircraft and rivals, then take off |
 
 | Racing at night | Racing over the fields |
 | --- | --- |
-| ![Concorde above the clouds](docs/clouds.jpg) | ![A Constellation over lavender](docs/fields.jpg) |
+| ![Concorde and rivals above the clouds](docs/clouds.jpg) | ![An F-22 over lavender at night](docs/fields.jpg) |
 
 ## What you can do
 
-- **Pick a grid** of up to ten from 79 jets, 34 turboprops, 15 propliners, 2 supersonic airliners and 7 legends. Search, filter, or take a ready-made set.
+- **Pick your aircraft** on the Race page, or change it mid-race. Record breakers, supersonic and military types have their own tabs.
+- **Pick a grid** of up to ten from 79 jets, 34 turboprops, 15 propliners, 2 supersonic airliners, 28 military aircraft and 5 legends. Search, filter, or take a ready-made set.
 - **Fly it** with a throttle, a touch stick or the keyboard, and four cameras.
 - **Choose the race:** side by side, handicap, or true speed.
 - **Choose the sky:** night or sunset, above the clouds or low over the fields. By default it matches the theme.
@@ -74,6 +75,9 @@ Import this repo at [vercel.com/new](https://vercel.com/new) and press Deploy. `
 | --- | --- |
 | `src/fleet.js` | The aircraft data, plus the wing, tail and engine geometry shared by the 3D models and the hangar outlines |
 | `src/airliner.js` | Builds an airliner from its length, span, body width, wing sweep and engine layout |
+| `src/military.js`, `src/fighter.js` | Military and record aircraft: their figures and shapes, and the builder that draws them |
+| `src/picker.js` | The aircraft picker on the Race page |
+| `src/post.js` | Multisampled HDR rendering, bloom and tone curve for the race |
 | `src/models.js` | Hand-built models (Concorde, DC-3, Spitfire, SR-71 and others) and the modelling tools |
 | `src/world.js` | Sky, moon, clouds, city lights, fields, trees and fireflies |
 | `src/race.js` | Race rules, cameras, controls and sound. Loaded at the first take-off |
@@ -103,7 +107,8 @@ Aircraft broadcast their own position by ADS-B radio, and volunteers receive and
 ## About the figures
 
 - **Speed** is the certified maximum operating Mach number for most jets, converted at 1,062 km/h for Mach 1 above 11 km. Other types use a published maximum or maximum cruise speed.
-- **Checked:** 64 of the 137 were compared with a reference, mainly [OpenAP](https://github.com/junzis/openap), [pycontrails](https://github.com/contrailcirrus/pycontrails), Wikipedia, NASA, the Smithsonian and manufacturer pages. They have `checked: true` in the data.
+- **Record dates and speeds** come from Wikipedia's [flight airspeed record](https://en.wikipedia.org/wiki/Flight_airspeed_record) page. Sizes and other top speeds of the added military aircraft are published figures that have not been re-checked, and their shapes are simplified.
+- **Checked:** 64 of the 163 were compared with a reference, mainly [OpenAP](https://github.com/junzis/openap), [pycontrails](https://github.com/contrailcirrus/pycontrails), Wikipedia, NASA, the Smithsonian and manufacturer pages. They have `checked: true` in the data.
 - **Not yet checked:** the other 73 are well-known published figures that still need a second look. Corrections are welcome.
 - **Scope:** airliner types that entered service, one main version each or a few for big families, plus two still in testing. It is not every sub-variant ever built.
 - **Shapes** follow real dimensions and layouts but are simplified. Paint schemes are invented.

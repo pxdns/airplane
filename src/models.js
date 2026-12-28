@@ -8,7 +8,7 @@ export const Models = (() => {
  const cr = (a,b,c,d,t) => .5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
 
  // Body from cross sections [s, centreY, halfWidth, top, bottom, squareness]
- function loft(st, mat, L, ox=0, oy=0, n=36, sub=7) {
+ function loft(st, mat, L, ox=0, oy=0, n=44, sub=8) {
   const rows = [];
   for (let i=0;i<st.length-1;i++) for (let k=0;k<sub;k++) {
    const t=k/sub, g=j=>st[Math.max(0,Math.min(st.length-1,j))];
@@ -54,13 +54,14 @@ export const Models = (() => {
   if(opt.spin){ const c=new T.Mesh(new T.SphereGeometry(opt.spin,18,12),opt.spinMat||std({color:0xdddddd,metalness:.7,roughness:.3})); c.scale.z=1.7; p.add(c); }
   p.position.set(x,y,z); p.userData.rpm=opt.rpm||26; G.add(p); G.userData.props.push(p); }
  function burner(G,x,y,z,r,len,col='#ff9a4a'){ const g=new T.CylinderGeometry(r*.12,r*.92,len,20,8,true); g.rotateX(PI/2); g.translate(0,0,len/2); const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{c:{value:new T.Color(col)},t:{value:0}},
-   vertexShader:'varying float v;void main(){v=1.-uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:'varying float v;uniform vec3 c;uniform float t;void main(){float k=v;float d=.65+.35*sin(k*34.-t*60.);vec3 q=mix(vec3(.45,.6,1.6),c*2.2,smoothstep(0.,.35,k));gl_FragColor=vec4(q*d*pow(1.-k,1.6),1.);}'})); m.position.set(x,y,z); G.add(m); G.userData.burn.push(m);
-  const d=new T.Mesh(new T.CircleGeometry(r*.85,24),new T.MeshBasicMaterial({color:0xffd9a0})); d.position.set(x,y,z-.02); G.add(d); }
+   vertexShader:'varying float v;void main(){v=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'varying float v;uniform vec3 c;uniform float t;void main(){float k=clamp(v,0.,1.);float fl=.92+.08*sin(t*71.+k*9.);float d=.35+1.5*pow(.5+.5*cos(k*40.),4.)*(1.-k);vec3 q=mix(vec3(2.6,2.4,3.),c*c*3.4,smoothstep(0.,.42,k));gl_FragColor=vec4(q*d*fl*pow(1.-k,1.9)*.8,1.);}'})); m.position.set(x,y,z); m.renderOrder=8; G.add(m); G.userData.burn.push(m); const core=m.clone(); core.scale.set(.5,.5,1); core.position.set(0,0,0); m.add(core); core.scale.set(.52,.52,.55);
+  const d=new T.Mesh(new T.CircleGeometry(r*.85,24),new T.MeshBasicMaterial({color:new T.Color(3.2,1.9,.95)})); d.position.set(x,y,z-.02); G.add(d); }
  function glass(st,L,ox=0){ return loft(st,new T.MeshPhysicalMaterial({color:0x1b2430,roughness:.06,metalness:.2,clearcoat:1,side:T.DoubleSide}),L,ox); }
 
  // Painted skins. y is distance round the body: 0 belly, .5 spine
- function skin(w,h,fn){ const c=document.createElement('canvas'); c.width=w;c.height=h; const x=c.getContext('2d'); fn(x,w,h,(v,t,col,a=0,b=1)=>{x.fillStyle=col; for(const q of [v,1-v]) x.fillRect(a*w,(1-q-t/2)*h,(b-a)*w,t*h);}); const t=new T.CanvasTexture(c); t.encoding=T.sRGBEncoding; t.anisotropy=8; return t; }
+ const small=typeof innerWidth==='number'&&Math.min(innerWidth,innerHeight)<600;
+ function skin(w,h,fn){ const big=w*h>=1048576,q=small?(big&&w>=2048&&h>512?.5:1):(w*h>1048576||w>2048?1:1.5); const c=document.createElement('canvas'); c.width=Math.round(w*q);c.height=Math.round(h*q); const x=c.getContext('2d'); x.scale(q,q); fn(x,w,h,(v,t,col,a=0,b=1)=>{x.fillStyle=col; for(const q of [v,1-v]) x.fillRect(a*w,(1-q-t/2)*h,(b-a)*w,t*h);}); const t=new T.CanvasTexture(c); t.encoding=T.sRGBEncoding; t.anisotropy=16; return t; }
  let seed=7; const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
  function panels(x,w,h,nx,ny,col='rgba(20,22,30,.28)',grime=.05){ x.strokeStyle=col; x.lineWidth=Math.max(1,w/1400);
   for(let i=1;i<nx;i++){const X=Math.round((i+(R()-.5)*.3)/nx*w)+.5; x.beginPath();x.moveTo(X,0);x.lineTo(X,h);x.stroke();}
@@ -111,7 +112,7 @@ export const Models = (() => {
   const tp=[];for(let i=0;i<=8;i++){const y=1.6*Math.sin(i/8*PI/2),c=1.35*Math.sqrt(Math.max(0,1-(y/1.62)**2))+.05;tp.push([y,8.05-.5*c+.3,c,.2,.08]);} wings(G,tp,wg,L); G.add(surf([[.2,7.7,1.6,0,.07],[.9,8.15,1.25,0,.08],[1.35,8.5,.85,0,.07],[1.55,8.75,.45,0,.05]],sk,L,0));
   for(const s of[-1,1]){ const r=new T.Mesh(new T.BoxGeometry(.62,.2,1),under); r.position.set(s*1.75,-.48,4-zo); G.add(r); rod(G,[s*2.05,-.2,3.2-zo],[s*2.05,-.2,1.75-zo],.035,std({color:0x222222})); for(let i=0;i<6;i++) rod(G,[s*.38,.14,1.15+i*.23-zo],[s*.5,.16,1.25+i*.23-zo],.04,std({color:0x4a3a30,metalness:.6})); G.userData.tips.push([s*5.6,.14,0]); }
   prop(G,0,0,.3-zo,1.63,4,{spin:.3,spinMat:std({color:0xd9d2a0,roughness:.5})}); return G; },
- conc(p){ const G=mk(),L=p.L,zo=L*.45, sk=std({map:skin(4096,512,(x,w,h,b)=>{x.fillStyle='#fbfbf9';x.fillRect(0,0,w,h);for(let i=0;i<78;i++)if(i%26>1)b(.33,.022,'#222a36',.17+i*.0078,.1728+i*.0078);b(.27,.03,'#1c2a5e',.1,.86);b(.235,.012,'#d3242f',.1,.86);x.strokeStyle='rgba(40,40,60,.45)';x.lineWidth=2;[.155,.42,.69].forEach(q=>{for(const v of[.33,.67])x.strokeRect(q*w,(v-.07)*h,.012*w,.13*h);});panels(x,w,h,34,8,'rgba(60,60,80,.15)',.02);}),...lights(4096,256,b=>{for(let i=0;i<78;i++)if(i%26>1)b(.33,.03,warm(),.17+i*.0078,.1728+i*.0078);}),roughness:.2}), wg=std({map:plain('#f3f3f0',12,16,.03),roughness:.25}), fin=std({map:skin(1024,512,(x,w,h)=>{x.fillStyle='#fbfbf9';x.fillRect(0,0,w,h);[['#1c2a5e',.0],['#d3242f',.12],['#ff9b3d',.2]].forEach(([c,o])=>{x.fillStyle=c;x.beginPath();x.moveTo(w*(.45+o),h);x.lineTo(w,h*(.25+o));x.lineTo(w,h*(.4+o));x.lineTo(w*(.62+o),h);x.fill();});}),roughness:.25}), dk=std({color:0x54575e,metalness:.7,roughness:.4});
+ conc(p){ const G=mk(),L=p.L,zo=L*.45, sk=std({map:skin(4096,512,(x,w,h,b)=>{x.fillStyle='#fbfbf9';x.fillRect(0,0,w,h);for(let i=0;i<78;i++)if(i%26>1)b(.33,.022,'#222a36',.17+i*.0078,.1728+i*.0078);b(.27,.03,'#1c2a5e',.1,.86);b(.235,.012,'#d3242f',.1,.86);x.strokeStyle='rgba(40,40,60,.45)';x.lineWidth=2;[.155,.42,.69].forEach(q=>{for(const v of[.33,.67])x.strokeRect(q*w,(v-.07)*h,.012*w,.13*h);});panels(x,w,h,34,8,'rgba(60,60,80,.15)',.02);}),...lights(4096,256,b=>{for(let i=0;i<78;i++)if(i%26>1)b(.33,.03,warm(),.17+i*.0078,.1728+i*.0078);}),roughness:.36}), wg=std({map:plain('#f3f3f0',12,16,.03),roughness:.46}), fin=std({map:skin(1024,512,(x,w,h)=>{x.fillStyle='#fbfbf9';x.fillRect(0,0,w,h);[['#1c2a5e',.0],['#d3242f',.12],['#ff9b3d',.2]].forEach(([c,o])=>{x.fillStyle=c;x.beginPath();x.moveTo(w*(.45+o),h);x.lineTo(w,h*(.25+o));x.lineTo(w,h*(.4+o));x.lineTo(w*(.62+o),h);x.fill();});}),roughness:.46}), dk=std({color:0x54575e,metalness:.7,roughness:.4});
   G.add(loft([[0,-.55,.03,.03,.03],[2.5,-.45,.4,.4,.42],[6,-.2,.95,1,1],[8.5,0,1.25,1.45,1.35],[12,0,1.44,1.65,1.65],[44,0,1.44,1.65,1.65],[53,.35,1,1.2,1.3],[60,.9,.3,.38,.45],[61.6,1,.03,.05,.05]],sk,L,0,0,44));
   G.add(glass([[5.6,.62,.35,.03,.1],[6.8,.72,.8,.32,.2],[8.1,.95,1,.42,.2]],L));
   wings(G,[[1.1,15.5,38,-.95,.028],[1.7,19,34.3,-.95,.028],[2.6,24,29.2,-.95,.028],[3.8,28.4,24.6,-.95,.028],[5.5,32.8,20,-.98,.028],[7.5,37,15.5,-1.05,.028],[9.5,41,11.2,-1.15,.028],[11.3,44.8,7,-1.3,.028],[12.3,47.4,4.1,-1.42,.028],[12.78,49.6,1.7,-1.48,.028]],wg,L);
@@ -125,9 +126,10 @@ export const Models = (() => {
   wings(G,[[.4,4.4,8.4,.05,.03],[.8,5.6,7.1,.05,.035],[1.2,7.1,5.1,.05,.04],[4.75,10.4,1.25,.05,.04]],wg,L); wings(G,[[.7,11.7,2.7,-.02,.04],[2.8,13.5,1.2,-.12,.04]],wg,L); G.add(surf([[.4,9.4,4.6,0,.05],[1,10.6,3.3,0,.05],[3.4,12.9,1.5,0,.05]],wg,L,0));
   for(const s of[-1,1]){ G.add(surf([[-1.35,11.2,1.3,0,.04],[-.5,11,1.8,0,.04]],wg,L,0,s*.4)); rod(G,[s*4.85,.05,10-zo],[s*4.85,.05,12-zo],.06,sk); G.userData.tips.push([s*4.9,.05,4.5]); }
   const nz=new T.Mesh(new T.CylinderGeometry(.42,.52,1,24,1,true),dk); nz.rotation.x=PI/2; nz.position.set(0,.05,14.5-zo); G.add(nz); burner(G,0,.05,14.9-zo,.42,4.5); return G; },
- sr71(p){ const G=mk(),L=p.L,zo=L*.45, sk=std({map:plain('#24252c',30,8,.12,'rgba(120,125,150,.16)'),roughness:.42,metalness:.35}), wg=std({map:plain('#22232a',12,12,.13,'rgba(120,125,150,.18)'),roughness:.42,metalness:.35}), dk=std({color:0x3a3a42,metalness:.8,roughness:.35});
+ sr71(p){ const G=mk(),L=p.L,zo=L*.45, sk=std({map:plain('#1d1e24',34,10,.035,'rgba(120,125,150,.13)'),roughness:.5,metalness:.35}), wg=std({map:plain('#1c1d23',12,12,.04,'rgba(120,125,150,.14)'),roughness:.52,metalness:.35}), dk=std({color:0x3a3a42,metalness:.8,roughness:.35});
   G.add(loft([[0,0,.03,.02,.02],[2,0,.75,.28,.26,1.5],[5,.02,1.35,.55,.42,1.45],[8,.05,1.55,.78,.55,1.45],[14,.05,1.6,.8,.6,1.45],[20,.05,1.35,.78,.65,1.6],[27,.05,.85,.6,.6,2],[32.5,.1,.04,.05,.05]],sk,L,0,0,44));
   G.add(glass([[5,.42,.2,.03,.05],[5.9,.52,.42,.32,.1],[6.8,.62,.4,.28,.1],[8.4,.68,.38,.24,.1],[9.6,.7,.1,.05,.05]],L));
+  wings(G,[[.2,.5,17.5,0,.022],[.75,1.7,16.2,0,.022],[1.25,3.6,14.2,0,.022],[1.7,6.6,11.2,0,.022],[2,10.5,7.5,0,.024],[2.2,14.6,4,0,.024]],wg,L);
   wings(G,[[1.2,16.5,13.2,0,.035],[3.4,19.8,9.7,0,.035],[5.9,22.9,6.3,-.03,.035],[7.8,25.6,3.1,-.1,.03],[8.45,27.4,1.1,-.14,.03]],wg,L);
   for(const s of[-1,1]){ const X=s*4.75; G.add(loft([[14.6,0,.76,.76,.76],[15,0,.84,.84,.84],[19,0,.9,.9,.9],[25,0,.88,.88,.88],[28.6,0,.7,.7,.7]],sk,L,X)); const sp=new T.Mesh(new T.ConeGeometry(.6,2.6,28),dk); sp.rotation.x=-PI/2; sp.position.set(X,0,14.4-zo); G.add(sp); const f=new T.Mesh(new T.RingGeometry(.5,.76,28),std({color:0x09090b}));f.rotation.y=PI;f.position.set(X,0,14.9-zo);G.add(f); G.add(surf([[.5,23.2,4.6,0,.04],[1.2,24,4,0,.04],[3.3,26.1,2.1,0,.04]],wg,L,0,X,-s*.27)); burner(G,X,0,28.6-zo,.66,9); G.userData.tips.push([s*8.4,-.12,14]); }
   return G; },
@@ -139,6 +141,6 @@ export const Models = (() => {
   const wedge=(y0,y1)=>{const g=new T.BufferGeometry(),h=.24,P=[],a=11.4-zo,b=14.8-zo,c=12.6-zo; const v=[[0,y0,a],[h,y0,b],[-h,y0,b],[0,y1,c],[h,y1,b],[-h,y1,b]]; [[0,1,4],[0,4,3],[0,3,5],[0,5,2],[1,2,5],[1,5,4],[3,4,5]].forEach(f=>f.forEach(i=>P.push(...v[i]))); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('uv',new T.Float32BufferAttribute(P.length?Array.from({length:P.length/3},(_,i)=>[(P[i*3+2]-a)/(b-a),Math.abs((P[i*3+1]-y0)/(y1-y0))]).flat():[],2)); g.computeVertexNormals(); const m=new T.Mesh(g,yel); m.castShadow=true; G.add(m);}; wedge(.6,2.35); wedge(-.6,-1.9);
   const nz=new T.Mesh(new T.CylinderGeometry(.5,.36,.8,24,1,true),dk); nz.rotation.x=PI/2; nz.position.set(0,0,15.1-zo); G.add(nz); burner(G,0,0,15.4-zo,.46,11,'#ffc27a'); G.userData.tips=[[3.35,0,4],[-3.35,0,4]]; return G; }
  };
- const kit={T,mk,std,loft,surf,wings,rod,wheel,prop,glass,skin,panels,lights,warm,plain,R,reseed:n=>{seed=n;}};
+ const kit={T,mk,std,loft,surf,wings,rod,wheel,prop,burner,glass,skin,panels,lights,warm,plain,R,reseed:n=>{seed=n;}};
  return {kit,has:id=>!!B[id],build:p=>B[p.id](p)};
 })();

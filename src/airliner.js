@@ -1,11 +1,14 @@
 // Builds any airliner from its published dimensions and engine/tail layout.
 import { Models } from './models.js';
+import { fighter } from './fighter.js';
 import { wingGeo, tailGeo, engines } from './fleet.js';
 
 const K = Models.kit, PI = Math.PI;
 const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 export function build(d) {
+  if (d.shape) return fighter(d);
+  if (d.like) return Models.build({ ...d, id: d.like });
   if (d.id === 'tu144') return tu144(d);
   if (Models.has(d.id)) return Models.build(d);
   return airliner(d);

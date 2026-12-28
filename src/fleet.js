@@ -2,6 +2,7 @@
 // Speeds: jets use the certified maximum operating Mach number (MMO) at cruise altitude where it is published,
 // everything else uses the published maximum or maximum-cruise speed.
 import { LEGENDS } from './legends.js';
+import { MILITARY, OUTLINE, plan } from './military.js';
 
 const M = (mach) => Math.round(mach * 1062.25); // speed of sound above 11 km
 
@@ -155,17 +156,22 @@ const leg = LEGENDS.map((l) => ({ ...l, checked: true }));
 export const FLEET = [
   ...J.map(row('Jet')),
   { id:'tu144', name:'Tupolev Tu-144', maker:'Tupolev', country:'USSR', year:1968, L:65.7, span:28.8, D:3.3, sweep:57, layout:'delta', kmh:2500, mph:1553, seats:150, kind:'Supersonic', eng:'Four afterburning turbofans', glow:'#ff5a6e', checked:true },
-  ...leg.filter((l) => l.kind !== 'Legend'),
+  ...leg.filter((l) => l.kind !== 'Legend' && l.kind !== 'Military'),
   ...T.map(row('Turboprop')), ...R.map(row('Propliner')),
-  ...leg.filter((l) => l.kind === 'Legend'),
+  ...leg.filter((l) => l.kind === 'Legend'), ...leg.filter((l) => l.kind === 'Military'), ...MILITARY,
 ];
+// What each holds or held, for the Record breakers tab
+const REC = { conc: 'Fastest passenger plane on a regular route', tu144: 'First supersonic airliner to fly, 31 December 1968', tu114: 'Fastest propeller airliner, 877 km/h in 1960', sr71: 'World speed record, 28 July 1976. Still stands', x15: 'Fastest crewed aeroplane, 3 October 1967' };
+for (const p of FLEET) if (REC[p.id]) p.rec = REC[p.id];
 export const byId = (id) => FLEET.find((p) => p.id === id);
-export const KINDS = ['Jet','Turboprop','Propliner','Supersonic','Legend'];
+export const KINDS = ['Jet','Turboprop','Propliner','Supersonic','Military','Legend'];
+// Tabs in the hangar and the picker. A plane can sit in more than one
+export const TABS = [['all','All',() => true],['rec','Record breakers',(p) => p.rec],['sonic','Supersonic',(p) => p.kmh > 1235],['mil','Military',(p) => p.kind === 'Military'],['jet','Airliners',(p) => p.kind === 'Jet' || p.kind === 'Supersonic'],['prop','Propellers',(p) => p.kind === 'Turboprop' || p.kind === 'Propliner' || ['wright','cub','cessna','spit'].includes(p.id)],['leg','Legends',(p) => p.kind === 'Legend']];
 
 // Plan-view outline drawn from the same numbers as the 3D model. Nose up, metres, centred on 0
 const pt = (a) => a.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('') + 'Z';
 const both = (a) => pt(a) + pt(a.map(([x, y]) => [-x, y]).reverse());
-export function planform(d) { const { L, span, D } = d, h = span/2, r = D/2, y0 = -L/2; let s = '';
+export function planform(d) { const o = d.shape || OUTLINE[d.like || d.id]; if (o) return plan({ ...d, shape: o }).map(both).join(''); const { L, span, D } = d, h = span/2, r = D/2, y0 = -L/2; let s = '';
   const nose = Math.min(D*1.7, L*.2), tail = Math.min(D*3, L*.3);
   s += `M0 ${y0}C${r*.75} ${y0+nose*.1} ${r} ${y0+nose*.6} ${r} ${y0+nose}L${r} ${L/2-tail}C${r} ${L/2-tail*.5} ${r*.3} ${L/2} 0 ${L/2}C${-r*.3} ${L/2} ${-r} ${L/2-tail*.5} ${-r} ${L/2-tail}L${-r} ${y0+nose}C${-r} ${y0+nose*.6} ${-r*.75} ${y0+nose*.1} 0 ${y0}Z`;
   if (d.layout === 'delta') return s + both([[r*.5,y0+L*.26],[h*.32,y0+L*.48],[h*.62,y0+L*.62],[h*.92,y0+L*.75],[h,y0+L*.82],[h*.9,y0+L*.84],[0,y0+L*.86]]);

@@ -1,0 +1,35 @@
+// The camera's own look: the race is drawn in high dynamic range with multisampling, then bloom,
+// a little lens softness at speed, film tone curve, vignette and dither are applied in one pass.
+import * as T from 'three';
+
+const VS = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const DOWN = `varying vec2 v;uniform sampler2D t;uniform vec2 px;uniform float first,ex;
+ vec3 s(vec2 o){vec3 c=min(texture2D(t,v+o*px).rgb,vec3(24.));if(first>.5){c*=ex;float l=max(c.r,max(c.g,c.b));float k=max(l-2.,0.);c*=k/max(l,1e-4);c=c/(1.+max(c.r,max(c.g,c.b))*.10);}return c;}
+ void main(){vec3 c=s(vec2(0.))*.25+(s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.125+(s(vec2(-2.,0.))+s(vec2(2.,0.))+s(vec2(0.,-2.))+s(vec2(0.,2.)))*.0625;gl_FragColor=vec4(c,1.);}`;
+const UP = `varying vec2 v;uniform sampler2D t;uniform vec2 px;uniform float k;
+ void main(){vec3 c=texture2D(t,v).rgb*4.;c+=(texture2D(t,v+vec2(px.x,0.)).rgb+texture2D(t,v-vec2(px.x,0.)).rgb+texture2D(t,v+vec2(0.,px.y)).rgb+texture2D(t,v-vec2(0.,px.y)).rgb)*2.;c+=texture2D(t,v+px).rgb+texture2D(t,v-px).rgb+texture2D(t,v+vec2(px.x,-px.y)).rgb+texture2D(t,v+vec2(-px.x,px.y)).rgb;gl_FragColor=vec4(c/16.*k,1.);}`;
+const END = `varying vec2 v;uniform sampler2D t,b;uniform vec2 c0,px;uniform float ex,rush,asp,night;
+ vec3 fit(vec3 v){vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.432951)+.238081;return a/b;}
+ vec3 aces(vec3 c){c*=1./.6;c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=fit(c);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
+ float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+ void main(){vec2 d=v-c0;float r=length(d*vec2(asp,1.));float k=rush*smoothstep(.55,1.2,r);vec3 c=texture2D(t,v).rgb;
+  if(k>.0005){float j=h(gl_FragCoord.xy);float w=1.;for(int i=1;i<7;i++){float f=(float(i)-.5+j*.6)/6.;c+=min(texture2D(t,v-d*k*f).rgb,vec3(6.));w+=1.;}c/=w;}
+  c=c*ex+texture2D(b,v).rgb*.5;c=aces(c);
+  float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.06);c=mix(c,c*c*(3.-2.*c),.18);c*=1.-.26*smoothstep(.45,1.25,r);
+  c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));c+=(h(gl_FragCoord.xy+17.)+h(gl_FragCoord.xy+91.)-1.)/255.;gl_FragColor=vec4(c,1.);}`;
+
+export function post(R) {
+  const gl = R.getContext(), ok = R.capabilities.isWebGL2 && (R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float')); if (!ok) return null;
+  const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new T.Scene(), quad = new T.Mesh(new T.PlaneGeometry(2, 2)); quad.frustumCulled = false; sc.add(quad);
+  const mat = (fs, u, o = {}) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v }])), depthTest: false, depthWrite: false, toneMapped: false, ...o });
+  const down = mat(DOWN, { t: null, px: new T.Vector2(), first: 0, ex: 1 }), up = mat(UP, { t: null, px: new T.Vector2(), k: 1 }, { blending: T.AdditiveBlending, transparent: true }), end = mat(END, { t: null, b: null, c0: new T.Vector2(.5, .5), px: new T.Vector2(), ex: 1, rush: 0, asp: 1, night: 0 });
+  let main = null, chain = [], W = 0, H = 0, S = -1; const N = 6;
+  const pass = (m, to) => { quad.material = m; R.setRenderTarget(to); R.render(sc, cam); };
+  function size(w, h, samples) { w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h)); if (w === W && h === H && samples === S) return; W = w; H = h; S = samples; main?.dispose(); chain.forEach((c) => c.dispose());
+    // a stencil is requested only because it brings a 24-bit depth buffer with it
+    main = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples, stencilBuffer: true, depthBuffer: true }); chain = []; for (let i = 0; i < N; i++) { w = Math.max(2, w >> 1); h = Math.max(2, h >> 1); chain.push(new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, depthBuffer: false })); } }
+  return { size, get target() { return main; }, get max() { return gl.getParameter(gl.MAX_SAMPLES); },
+    finish({ exposure = 1, rush = 0, centre = [.5, .5] }) { const auto = R.autoClear; R.autoClear = false; let src = main; chain.forEach((c, i) => { down.uniforms.t.value = src.texture; down.uniforms.px.value.set(1 / src.width, 1 / src.height); down.uniforms.first.value = i ? 0 : 1; down.uniforms.ex.value = exposure; pass(down, c); src = c; });
+      for (let i = N - 1; i > 0; i--) { up.uniforms.t.value = chain[i].texture; up.uniforms.px.value.set(1 / chain[i].width, 1 / chain[i].height); up.uniforms.k.value = .82; pass(up, chain[i - 1]); }
+      const u = end.uniforms; u.t.value = main.texture; u.b.value = chain[0].texture; u.ex.value = exposure; u.rush.value = rush; u.c0.value.set(...centre); u.asp.value = W / H; pass(end, null); R.autoClear = auto; } };
+}

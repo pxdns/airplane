@@ -1,0 +1,21 @@
+// Choose your aircraft and who you race, on the Race page
+import { FLEET, TABS, byId, planform } from './fleet.js';
+import { S, SETS, $, esc, fmt, fly, changed, onChange } from './state.js';
+
+const ORDER = ['rec', 'sonic', 'mil', 'jet', 'prop'], LEAD = ['sr71', 'conc', 'x15'], box = (p) => { const r = Math.max(p.L, p.span) / 2 + 1; return `${-r} ${-r} ${2 * r} ${2 * r}`; };
+export function picker(root) {
+  let tab = ORDER.find((k) => TABS.find((t) => t[0] === k)[2](byId(S.sel))) || 'rec', q = '';
+  root.innerHTML = `<div class="ph"><div><h1 id="pname"></h1><p class="meta" id="pline"></p><p class="nums" id="pnums"></p></div><button class="solid">Take off</button></div><div class="pt"><div class="tabs" role="group" aria-label="Aircraft type">${ORDER.map((k) => { const t = TABS.find((x) => x[0] === k); return `<button type="button" data-t="${k}">${t[1]} <sup>${FLEET.filter(t[2]).length}</sup></button>`; }).join('')}</div><input type="search" id="pq" placeholder="Find an aircraft" aria-label="Find an aircraft"></div><div class="reel" id="reel" role="listbox" aria-label="Pick your aircraft" tabindex="-1"></div>`;
+  const reel = $('reel');
+  const list = () => { const f = TABS.find((t) => t[0] === tab)[2], w = q.toLowerCase(); const a = FLEET.filter((p) => (w ? `${p.name} ${p.maker} ${p.country}`.toLowerCase().includes(w) : f(p))).sort((a, b) => (!w && tab === 'rec' ? (LEAD.indexOf(b.id) >= 0) - (LEAD.indexOf(a.id) >= 0) || (LEAD.includes(a.id) ? LEAD.indexOf(a.id) - LEAD.indexOf(b.id) : 0) : 0) || b.kmh - a.kmh); reel.innerHTML = a.map((p) => `<button type="button" role="option" data-id="${p.id}" aria-selected="${p.id === S.sel}"><svg viewBox="${box(p)}" aria-hidden="true"><path d="${planform(p)}"/></svg><b>${esc(p.name)}</b><small>${fmt(p.kmh)} km/h</small></button>`).join('') || '<p class="meta">Nothing matches. Try F-15, Boeing or Concorde.</p>'; root.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', !w && b.dataset.t === tab)); };
+  const mark = () => { const p = byId(S.sel); $('pname').textContent = p.name; $('pline').textContent = p.rec || p.peak || `${p.maker}, ${p.country}, first flown ${p.year}`; $('pnums').innerHTML = `<span><b>${fmt(p.kmh)}</b> km/h</span><span><b>${p.kmh > 1235 ? (p.kmh / 1062).toFixed(1) : fmt(p.mph)}</b> ${p.kmh > 1235 ? 'times the speed of sound, up high' : 'mph'}</span>`; reel.querySelectorAll('[data-id]').forEach((b) => b.setAttribute('aria-selected', b.dataset.id === S.sel)); };
+  const centre = (smooth) => { const b = reel.querySelector('[aria-selected=true]'); if (b) reel.scrollTo({ left: b.offsetLeft - reel.clientWidth / 2 + b.offsetWidth / 2, behavior: smooth ? 'smooth' : 'instant' }); };
+  root.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t) { tab = b.dataset.t; q = $('pq').value = ''; list(); reel.scrollLeft = 0; centre(); } else if (b.dataset.id) { fly(b.dataset.id); centre(true); } });
+  reel.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], b = e.target.closest('[data-id]'); if (!d || !b) return; e.preventDefault(); const n = d > 0 ? b.nextElementSibling : b.previousElementSibling; if (n) { n.focus({ preventScroll: true }); n.click(); } });
+  $('pq').addEventListener('input', (e) => { q = e.target.value.trim(); list(); mark(); }); $('pq').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); reel.querySelector('[data-id]')?.click(); } });
+  onChange((w) => { if (w === 'grid') mark(); }); list(); mark(); requestAnimationFrame(() => centre());
+}
+// Rivals: a ready-made set, or whoever is on the grid now
+export function rivals(sel) { const near = () => FLEET.filter((p) => p.id !== S.sel).sort((a, b) => Math.abs(Math.log(a.kmh / byId(S.sel).kmh)) - Math.abs(Math.log(b.kmh / byId(S.sel).kmh))).slice(0, 7).map((p) => p.id);
+  sel.innerHTML = `<option value="">On the grid now</option><option value="near">Closest in speed</option>${Object.keys(SETS).map((k) => `<option>${esc(k)}</option>`).join('')}`;
+  sel.addEventListener('change', () => { const v = sel.value; if (!v) return; S.on = [S.sel, ...(v === 'near' ? near() : SETS[v]).filter((i) => i !== S.sel)].slice(0, 10); changed(); }); }
