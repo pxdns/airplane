@@ -77,6 +77,7 @@ Import this repo at [vercel.com/new](https://vercel.com/new) and press Deploy. `
 | `src/airliner.js` | Builds an airliner from its length, span, body width, wing sweep and engine layout |
 | `src/military.js`, `src/fighter.js` | Military and record aircraft: their figures and shapes, and the builder that draws them |
 | `src/picker.js` | The aircraft picker on the Race page |
+| `src/sound.js` | Plays the recordings by engine type, with distance, direction, Doppler and sonic booms |
 | `src/post.js` | Multisampled HDR rendering, bloom and tone curve for the race |
 | `src/models.js` | Hand-built models (Concorde, DC-3, Spitfire, SR-71 and others) and the modelling tools |
 | `src/world.js` | Sky, moon, clouds, city lights, fields, trees and fireflies |
@@ -89,7 +90,7 @@ Import this repo at [vercel.com/new](https://vercel.com/new) and press Deploy. `
 | `src/pages/`, `partials/` | One script per page, and the shared header and footer |
 | `src/hangar.js`, `src/state.js` | The aircraft index, and shared choices and theme |
 
-There are no downloaded models or textures. Every shape and surface is made in code.
+There are no downloaded models or textures. Every shape and surface is made in code. Every sound is a real recording, listed in [`public/sounds/CREDITS.md`](public/sounds/CREDITS.md).
 
 To add an airliner, add one row to `src/fleet.js`. The 3D model, outline, hangar row and race entry follow from it.
 

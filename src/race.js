@@ -6,6 +6,7 @@ import { World } from './world.js';
 import { S, $, fmt, save, isNight, onChange } from './state.js';
 import { hangar } from './hangar.js';
 import { post } from './post.js';
+import { sound } from './sound.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let ready=false, exit=()=>{};
@@ -70,14 +71,18 @@ $('ff').onclick=()=>{ffw=ffw===1?4:1;$('ff').textContent='Time '+ffw+'×';$('ff'
 const sheets=['shPlanes','shRace','res'],anyOpen=()=>sheets.some(i=>!$(i).hidden),open=i=>{sheets.forEach(k=>$(k).hidden=k!==i);}; document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>open(null));
 let built=false;  $('bPlanes').onclick=()=>{if(!built){built=true;hangar($('hang2'),{small:true,done:()=>open(null)});}open('shPlanes');}; $('bRace').onclick=()=>{const f=$('setup');f.mode.value=S.mode;f.route.value=S.route;f.time.value=S.time;f.dist.value=S.dist;f.gfx.value=S.gfx;open('shRace');}; $('bGo').onclick=$('again').onclick=()=>{open(null);reset();};
 $('setup').onsubmit=async e=>{e.preventDefault();const f=e.target,t=S.time;S.mode=f.mode.value;S.route=f.route.value;S.time=f.time.value;S.dist=+f.dist.value;if(S.gfx!==f.gfx.value){S.gfx=f.gfx.value;grade();size();}save();open(null);if(t!==S.time)await dusk();reset();};
-$('home').onclick=()=>{open(null);S.site=true;$('hud').hidden=true;cv.hidden=true;state='show';sound(false);exit();};
+$('home').onclick=()=>{open(null);S.site=true;$('hud').hidden=true;cv.hidden=true;state='show';sound.hide();exit();};
 let was=null;
 async function enter(){ S.site=false;$('hud').hidden=false;cv.hidden=false;size();if(was!==isN())await dusk();orb={yaw:0,pit:0,zoom:1};fly=null;reset(); }
 
 // ---------- Sound ----------
-let ac=null,au=null; function sound(on){ if(on&&!ac){ac=new (window.AudioContext||webkitAudioContext)();const n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.2;}n.buffer=b;n.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';const g=ac.createGain(),o=ac.createOscillator(),og=ac.createGain(),m=ac.createGain();o.type='sawtooth';const of=ac.createBiquadFilter();of.type='lowpass';of.frequency.value=420;n.connect(f).connect(g).connect(m);o.connect(of).connect(og).connect(m);m.connect(ac.destination);n.start();o.start();au={f,g,o,og,m};} if(ac){on?ac.resume():ac.suspend();} $('snd').textContent=on?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',on); }
-$('snd').onclick=()=>sound($('snd').getAttribute('aria-pressed')!=='true');
-function tune(){ if(!au||ac.state!=='running')return;const jet=!me.m.userData.props.length,t=thr(),n=ac.currentTime;au.f.frequency.setTargetAtTime(jet?900+me.kmh*.35*t:420,n,.2);au.g.gain.setTargetAtTime(jet?.5:.16,n,.2);au.o.frequency.setTargetAtTime((32+Math.sqrt(me.kmh)*2.4)*t,n,.2);au.og.gain.setTargetAtTime(jet?0:.11,n,.2); }
+const mute=()=>{$('snd').textContent=S.snd?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',S.snd);}; $('snd').onclick=()=>{S.snd=!S.snd;save();sound.turn(S.snd);mute();}; mute();
+const right=new T.Vector3(),heard=new Map(); let beep=9,cut=null,flash=0;
+// Tell the mixer where every plane is from the camera, and how fast it is coming or going
+function listen(dt){ if(!sound.live)return; const M=sound.mixer; M.grid(planes); right.setFromMatrixColumn(cam.matrixWorld,0); const now=view===3?fly:view,jump=now!==cut; cut=now;
+ M.set(planes.map(p=>{V.copy(p.o.position).sub(cam.position);const d=Math.max(1,V.length()),h=heard.get(p.id),was=h?h.d:d;let near=jump||!h?0:(was-d)/Math.max(dt,.004);if(ffw>1)near/=ffw;if(Math.abs(near)>4000)near=0;near=h&&!jump?h.n+(near-h.n)*.5:near;heard.set(p.id,{d,n:near});return{id:p.id,dist:d,side:V.dot(right)/d,behind:-V.z/d,near,thr:p===me?thr():.9,me:p===me};}),{speed:view===3?18:me.v,low:S.route==='low',night:isN(),still:view===3});
+ const n=clock<0?Math.ceil(-clock):0; if(n!==beep){if(n===0&&beep===1&&me.kmh>1235&&view!==3)sound.play('sonic-boom',.85,.05);beep=n;}
+ const f=World.U.uFl.value; if(f.w>.6&&flash<.6)sound.play(Math.random()>.5?'thunder-1':'thunder-2',.35+Math.random()*.4,.7+Math.random()*2.2,Math.random()*1.2-.6,.8+Math.random()*.35); flash=f.w; }
 
 // ---------- Pylons ----------
 const pB=new T.SphereGeometry(1.4,20,14),pL=new T.MeshStandardMaterial({color:0xffb13d,emissive:0xff8a1e,emissiveIntensity:.9,roughness:.5}),pyl=[],pyT=(a,b)=>{const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d');for(let i=0;i<8;i++){if(b){for(let k=0;k<4;k++){x.fillStyle=(i+k)%2?'#fff':'#2b1033';x.fillRect(k*16,i*32,16,32);}}else{x.fillStyle=i%2?'#fff6ea':'#e8452f';x.fillRect(0,i*32,64,32);}}const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t;};
@@ -118,8 +123,8 @@ function step(dt){ runT+=dt; const low=S.route==='low', D=S.dist*1000, show=stat
  return low; }
 function draw(low){ World.U.uSh.value=null; if(low){ scene.overrideMaterial=blk; const a=R.shadowMap.autoUpdate; R.shadowMap.autoUpdate=false; R.setRenderTarget(shRT); R.setClearColor(0xffffff,1); R.clear(); R.render(scene,shCam); R.setRenderTarget(null); R.shadowMap.autoUpdate=a; scene.overrideMaterial=null; } World.U.uSh.value=shRT.texture; if(!low){World.U.uSM.value.makeScale(0,0,0);World.U.uSM.value.elements[12]=-1;} if(!P){R.render(scene,cam);return;} R.setRenderTarget(P.target); R.render(scene,cam); P.finish({exposure:expo,rush,centre:[.5,.52]}); }
 let hudT=0; function hud(){ if(clock<0){$('count').textContent=Math.ceil(-clock)<4?Math.ceil(-clock):'';}else if(clock<1){$('count').textContent='Go';chat('go');}else $('count').textContent=''; if(performance.now()-hudT<90)return; hudT=performance.now(); const D=S.dist*1000,w=$('line').clientWidth; document.querySelectorAll('#line i').forEach(e=>{const p=planes[e.dataset.i];e.style.transform=`translateX(${clamp(p.d/D,0,1)*w}px)`;});
- $('spd').textContent=fmt(me.kmh*thr()); $('sub').textContent=fmt(me.mph*thr())+' mph'+(S.mode==='close'?', scenery slowed to match the pack':me.d<0&&clock>0?', on its run-in to the start':''); $('clock').textContent=clock<0?'':tm(me.done||clock); $('pos').textContent=me.d<0?S.call:ord(rank())+' of '+S.on.length; if(me.d>D/2)chat('half'); if(me.done){chat('end');if(!shown&&clock>me.done+1.2)results();} tune(); }
-function loop(t){ requestAnimationFrame(loop); const dt=Math.min(.05,(t-last)/1000||.016),raw=t-last; last=t; if(S.site||document.hidden||busy)return; draw(step(dt)); if(!S.site)hud(); frames++; if(!auto.done&&frames>60&&raw<200){auto.t+=raw;if(++auto.n>=80){const a=auto.t/auto.n;auto.t=auto.n=0;
+ $('spd').textContent=fmt(me.kmh*thr()); $('sub').textContent=fmt(me.mph*thr())+' mph'+(S.mode==='close'?', scenery slowed to match the pack':me.d<0&&clock>0?', on its run-in to the start':''); $('clock').textContent=clock<0?'':tm(me.done||clock); $('pos').textContent=me.d<0?S.call:ord(rank())+' of '+S.on.length; if(me.d>D/2)chat('half'); if(me.done){chat('end');if(!shown&&clock>me.done+1.2)results();} }
+function loop(t){ requestAnimationFrame(loop); const dt=Math.min(.05,(t-last)/1000||.016),raw=t-last; last=t; if(S.site||document.hidden||busy)return; draw(step(dt)); if(!S.site){hud();listen(dt);} frames++; if(!auto.done&&frames>60&&raw<200){auto.t+=raw;if(++auto.n>=80){const a=auto.t/auto.n;auto.t=auto.n=0;
   if(auto.last&&a>auto.last*.93){pr=auto.from;auto.done=true;size();} // fewer pixels did not help, so give them back
   else if(a>25&&pr>LOW){auto.last=a;auto.from=pr;pr=Math.max(LOW,pr*.85);size();}else auto.done=a<=25||pr<=LOW;}} }
 
@@ -129,5 +134,5 @@ let busy=null; async function dusk(){ while(busy)await busy; let done; busy=new 
  if(!env[n]){const es=new T.Scene();es.add(World.sky);const pm=new T.PMREMGenerator(R);env[n]=pm.fromScene(es,.02,1,20000).texture;scene.add(World.sky);} scene.environment=env[n]; look(); }finally{busy=null;done();} }
 export async function boot(opts){ tell=opts.tell; exit=opts.exit; msg('Growing the fields',.05); await next(); World.init(R,scene,phone?.6:1);
  World.U.uO.value.set(0,0); await dusk(); let i=0;
- for(const id of S.on){ msg('Rolling out the '+spec(id).name,.5+.5*i++/S.on.length); await next(); if(!pool.has(id))addPlane(spec(id),0); }
- reset(); state='show'; ready=true; msg('Ready',1); if(window.__test)window.__sim={S,step,draw,get planes(){return planes},reset,hud,dusk,FLEET,World,R,set:(o)=>{if('view'in o)view=o.view;if('state'in o)state=o.state;if('orb'in o)orb=o.orb;if('clock'in o)clock=o.clock;}}; else requestAnimationFrame(loop); return enter; }
+ for(const id of S.on){ msg('Rolling out the '+spec(id).name,.5+.5*i++/S.on.length); await next(); if(!pool.has(id))addPlane(spec(id),0); if(S.snd&&sound.mixer)sound.mixer.warm(spec(id)); }
+ reset(); state='show'; ready=true; msg('Ready',1); if(window.__test)window.__sim={S,step,draw,get planes(){return planes},reset,hud,dusk,FLEET,World,R,listen,sound,set:(o)=>{if('view'in o)view=o.view;if('state'in o)state=o.state;if('orb'in o)orb=o.orb;if('clock'in o)clock=o.clock;}}; else requestAnimationFrame(loop); return enter; }
