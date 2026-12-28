@@ -34,6 +34,8 @@
 ## What you can do
 
 - **Pick your aircraft** on the Race page, or change it mid-race. Record breakers, supersonic and military types have their own tabs.
+- **Fly through the rings** in side by side races. Each gives a burst of speed, stronger for several in a row, so a well-flown jumbo can beat a faster jet. Your best times are kept in your browser.
+- **Challenge a friend** with a link that carries the same planes, course and time to beat.
 - **Pick a grid** of up to ten from 79 jets, 34 turboprops, 15 propliners, 2 supersonic airliners, 28 military aircraft and 5 legends. Search, filter, or take a ready-made set.
 - **Fly it** with a throttle, a touch stick or the keyboard, and four cameras.
 - **Choose the race:** side by side, handicap, or true speed.
@@ -77,6 +79,7 @@ Import this repo at [vercel.com/new](https://vercel.com/new) and press Deploy. `
 | `src/airliner.js` | Builds an airliner from its length, span, body width, wing sweep and engine layout |
 | `src/military.js`, `src/fighter.js` | Military and record aircraft: their figures and shapes, and the builder that draws them |
 | `src/picker.js` | The aircraft picker on the Race page |
+| `src/challenge.js` | Rings, bursts and challenge links |
 | `src/sound.js` | Plays the recordings by engine type, with distance, direction, Doppler and sonic booms |
 | `src/post.js` | Multisampled HDR rendering, bloom and tone curve for the race |
 | `src/models.js` | Hand-built models (Concorde, DC-3, Spitfire, SR-71 and others) and the modelling tools |
@@ -108,9 +111,9 @@ Aircraft broadcast their own position by ADS-B radio, and volunteers receive and
 ## About the figures
 
 - **Speed** is the certified maximum operating Mach number for most jets, converted at 1,062 km/h for Mach 1 above 11 km. Other types use a published maximum or maximum cruise speed.
-- **Record dates and speeds** come from Wikipedia's [flight airspeed record](https://en.wikipedia.org/wiki/Flight_airspeed_record) page. Sizes and other top speeds of the added military aircraft are published figures that have not been re-checked, and their shapes are simplified.
-- **Checked:** 64 of the 163 were compared with a reference, mainly [OpenAP](https://github.com/junzis/openap), [pycontrails](https://github.com/contrailcirrus/pycontrails), Wikipedia, NASA, the Smithsonian and manufacturer pages. They have `checked: true` in the data.
-- **Not yet checked:** the other 73 are well-known published figures that still need a second look. Corrections are welcome.
+- **Record dates and speeds** come from Wikipedia's [flight airspeed record](https://en.wikipedia.org/wiki/Flight_airspeed_record) page. The F-104, F-106, B-58, YF-12A and XB-70 were compared with the National Museum of the US Air Force. Other sizes and top speeds of the added military aircraft are published figures that have not been re-checked, and their shapes are simplified.
+- **Checked:** 69 of the 163 were compared with a reference, mainly [OpenAP](https://github.com/junzis/openap), [pycontrails](https://github.com/contrailcirrus/pycontrails), Wikipedia, NASA, the Smithsonian and manufacturer pages. They have `checked: true` in the data.
+- **Not yet checked:** the other 94 are well-known published figures that still need a second look. Corrections are welcome.
 - **Scope:** airliner types that entered service, one main version each or a few for big families, plus two still in testing. It is not every sub-variant ever built.
 - **Shapes** follow real dimensions and layouts but are simplified. Paint schemes are invented.
 - Flying at those speeds near the ground is fiction.
