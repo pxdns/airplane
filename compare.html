@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Compare your flight | Firefly Air Race</title>
+<meta name="description" content="Type a flight number and compare its speed right now with Concorde, the SR-71 and 137 real aircraft."><meta property="og:title" content="Compare your flight | Firefly Air Race"><meta property="og:description" content="Type a flight number and compare its speed right now with Concorde, the SR-71 and 137 real aircraft.">
+<!--head-->
+</head>
+<body class="">
+<div id="site">
+<!--top-->
+<main id="main">
+  <section class="page" id="cmp"><form id="cform" autocomplete="off"><label class="call"><span>Your flight</span><input id="cq" maxlength="9" placeholder="QF1" spellcheck="false" autocapitalize="characters" enterkeyhint="search"></label><div class="go"><p id="cmsg" role="status">Type a flight number from your ticket, or its callsign.</p><button class="solid">Compare</button></div></form><p id="ctry"></p>
+  <div id="cout" hidden><div id="chead"></div><h2>Against the fleet</h2><ol id="cbars"></ol><label class="pickone">Add another aircraft <select id="cadd"></select></label><div id="ctimes"></div></div>
+  <p class="fine">Live speed is over the ground, so a tailwind can push an airliner past its own rated speed. Fleet speeds are each type's published maximum through the air. Some airlines use a radio callsign that differs from the flight number, and those will not be found by number.</p></section>
+</main>
+<!--bottom-->
+</div>
+<noscript>This site needs JavaScript and WebGL.</noscript>
+<script type="module" src="/src/pages/compare.js"></script>
+</body>
+</html>

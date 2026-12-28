@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Live globe | Firefly Air Race</title>
+<meta name="description" content="Airline flights in the air now, with lines to where they are going and the distance left."><meta property="og:title" content="Live globe | Firefly Air Race"><meta property="og:description" content="Airline flights in the air now, with lines to where they are going and the distance left.">
+<!--head-->
+</head>
+<body class="globe-page">
+<div id="site">
+<!--top-->
+<main id="main">
+  <h1 class="sr">Live globe</h1><canvas id="globe" tabindex="0" aria-label="Globe of airline flights. Drag to turn, scroll or pinch to zoom, tap a flight."></canvas>
+  <div id="gpanel"><div id="gsum"><p class="stat"><b id="gn">–</b> <span id="gt">flights heard so far</span></p><p class="meta" id="gd"></p></div><div id="gpick" aria-live="polite"></div></div>
+  <div id="gtools"><input type="search" id="gq" placeholder="Flight, airline or city" aria-label="Find a flight, airline or city" autocomplete="off"><div role="group" aria-label="Route lines" id="glines"><span>Lines</span><button type="button" data-l="all">All</button><button type="button" data-l="long">Over 5,000 km</button><button type="button" data-l="off">Off</button></div></div>
+  <p id="gnote" class="meta"></p>
+</main>
+
+</div>
+<noscript>This site needs JavaScript and WebGL.</noscript>
+<script type="module" src="/src/pages/globe.js"></script>
+</body>
+</html>

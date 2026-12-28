@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Flights in the air | Firefly Air Race</title>
+<meta name="description" content="A live list of airline flights, with route, distance, distance left and speed."><meta property="og:title" content="Flights in the air | Firefly Air Race"><meta property="og:description" content="A live list of airline flights, with route, distance, distance left and speed.">
+<!--head-->
+</head>
+<body class="">
+<div id="site">
+<!--top-->
+<main id="main">
+  <section class="page"><h1>Flights</h1><p class="stat"><b id="fn">–</b> <span id="ft">Listening…</span></p>
+  <div class="tools"><input type="search" id="fq" placeholder="Search flight, airline, city or aircraft" aria-label="Search flights"><select id="fs" aria-label="Sort by"><option value="long">Longest route</option><option value="fast">Fastest now</option><option value="soon">Landing soonest</option><option value="left">Furthest to go</option><option value="high">Highest</option></select></div>
+  <div class="ftable"><div class="fh" aria-hidden="true"><span>Flight</span><span>Route</span><span>Distance</span><span>To go</span><span>Speed</span><span></span></div><ol id="flist"></ol></div><button type="button" class="more link" id="fmore" hidden>Show more</button><p class="fine">Aircraft broadcast their position by ADS-B radio, and volunteers on <a href="https://www.adsb.lol" target="_blank" rel="noopener">adsb.lol</a> and the <a href="https://opensky-network.org" target="_blank" rel="noopener">OpenSky Network</a> share what they receive. They do not broadcast a destination, so routes come from the open <a href="https://github.com/vradarserver/standing-data" target="_blank" rel="noopener">Virtual Radar Server</a> table and are only shown when they fit the aircraft's position and heading. Coverage is thin over oceans, and private and military aircraft are left out.</p></section>
+</main>
+<!--bottom-->
+</div>
+<noscript>This site needs JavaScript and WebGL.</noscript>
+<script type="module" src="/src/pages/flights.js"></script>
+</body>
+</html>

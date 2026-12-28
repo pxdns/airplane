@@ -1,7 +1,7 @@
 // The fleet. Dimensions in metres, speed in km/h.
 // Speeds: jets use the certified maximum operating Mach number (MMO) at cruise altitude where it is published,
 // everything else uses the published maximum or maximum-cruise speed.
-import { LEGENDS } from './models.js';
+import { LEGENDS } from './legends.js';
 
 const M = (mach) => Math.round(mach * 1062.25); // speed of sound above 11 km
 

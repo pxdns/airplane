@@ -1,6 +1,6 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="public/logo-dark.svg"><img src="public/logo-light.svg" alt="Firefly Air Race" width="420"></picture></p>
 
-<p align="center">Race 137 real aircraft, from the Wright Flyer to the A380, and see which of them are in the air right now.</p>
+<p align="center">Watch the world's airliners on a globe, compare your flight's speed, and race 137 real aircraft.</p>
 
 <p align="center">
 <img alt="137 aircraft" src="https://img.shields.io/badge/aircraft-137-2742ff?style=flat-square&labelColor=17181a">
@@ -16,9 +16,16 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/front-dark.jpg"><img src="docs/front-light.jpg" alt="The front page"></picture>
 
-| The A380 sheet | The hangar |
+## Pages
+
+| Page | What it is |
 | --- | --- |
-| ![The A380 drawn as ink on paper](docs/a380.jpg) | ![The hangar index in dark mode](docs/hangar.jpg) |
+| [Globe](globe.html) | Airline flights around the world, with a line from each aircraft to where it is going, and the distance left |
+| [Flights](flights.html) | The same flights as a list you can search and sort by distance, speed, height or landing time |
+| [Compare](compare.html) | Type a flight number and see its speed right now against Concorde, the SR-71 or anything in the hangar |
+| [Nearby](nearby.html) | A scope of the airliners around one city |
+| [Hangar](hangar.html) | 137 aircraft with their figures |
+| [Race](fly.html) | Pick a callsign and a grid, then take off |
 
 | Racing at night | Racing over the fields |
 | --- | --- |
@@ -26,7 +33,6 @@
 
 ## What you can do
 
-- **Watch real traffic.** Pick a city and see the airliners around it now, matched to the aircraft in the hangar.
 - **Pick a grid** of up to ten from 79 jets, 34 turboprops, 15 propliners, 2 supersonic airliners and 7 legends. Search, filter, or take a ready-made set.
 - **Fly it** with a throttle, a touch stick or the keyboard, and four cameras.
 - **Choose the race:** side by side, handicap, or true speed.
@@ -55,7 +61,7 @@ npm run dev
 | --- | --- |
 | `npm run build` | Builds the site into `dist/` |
 | `npm run preview` | Serves that build locally |
-| `npm run build:single` | Makes one self-contained HTML file in `dist-single/` |
+| `npm run data -- <folder>` | Rebuilds the route table from a copy of the Virtual Radar Server standing data |
 | `npm test` | Checks the aircraft data and the live feed |
 
 ## Deploy to Vercel
@@ -72,8 +78,12 @@ Import this repo at [vercel.com/new](https://vercel.com/new) and press Deploy. `
 | `src/world.js` | Sky, moon, clouds, city lights, fields, trees and fireflies |
 | `src/race.js` | Race rules, cameras, controls and sound. Loaded at the first take-off |
 | `src/studio.js` | The ink-on-paper aircraft behind the page |
-| `src/live.js`, `api/live.js` | The live scope, and the Vercel function that feeds it |
-| `src/hangar.js`, `src/main.js`, `src/state.js` | The index, the page, and shared choices and theme |
+| `src/globe.js`, `src/traffic.js` | The globe, and the worldwide flight data shared by three pages |
+| `src/geo.js` | Distances, headings and the check that a route fits the aircraft |
+| `src/live.js` | The nearby scope |
+| `api/` | Vercel functions that ask the open networks and join routes |
+| `src/pages/`, `partials/` | One script per page, and the shared header and footer |
+| `src/hangar.js`, `src/state.js` | The aircraft index, and shared choices and theme |
 
 There are no downloaded models or textures. Every shape and surface is made in code.
 
@@ -81,12 +91,14 @@ To add an airliner, add one row to `src/fleet.js`. The 3D model, outline, hangar
 
 ## Live flight data
 
-Aircraft broadcast their own position by ADS-B radio. Volunteers receive it and share it through [adsb.lol](https://www.adsb.lol) (open data under the ODbL) and [airplanes.live](https://airplanes.live) (non-commercial use), which is the backup.
+Aircraft broadcast their own position by ADS-B radio, and volunteers receive and share it.
 
-- The browser asks this site's own `/api/live`, which only accepts listed cities and ranges and caches each answer for 15 seconds, so the volunteer networks see few requests.
-- Only airliner types in the hangar are kept. Military aircraft, privacy addresses and aircraft on the owner-restricted list are dropped, and registrations are never passed on.
-- Coverage depends on volunteers, so some places look emptier than they are.
-- The single-file build has no server, so its live section is switched off.
+- **Positions** come from [adsb.lol](https://www.adsb.lol) (ODbL), with [airplanes.live](https://airplanes.live) as a backup for single flights and [OpenSky Network](https://opensky-network.org) to fill wide gaps. The last two are for non-commercial use.
+- **"All flights" means all that volunteers can hear.** The globe asks for 70 circles of 250 nautical miles over busy airspace. Oceans and parts of Africa and Asia are thin.
+- **Destinations are not broadcast.** Routes come from the CC0 [Virtual Radar Server standing data](https://github.com/vradarserver/standing-data), about 632,000 callsigns. A route is shown only if the aircraft is near that path and heading along it. If it is clearly flying the listed route backwards, the direction is swapped and the page says so.
+- **Distances** are great-circle. Time left assumes the current speed over the ground.
+- **Left out:** military aircraft, privacy addresses, owner-restricted aircraft and anything without an airline callsign.
+- **Caching:** each region is cached for 4 minutes, OpenSky for 20, single flights for 20 seconds. In between, positions are moved along each aircraft's heading.
 
 ## About the figures
 

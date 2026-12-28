@@ -1,0 +1,10 @@
+import '../common.js';
+import { $, fmt, esc } from '../state.js';
+import { hm } from '../geo.js';
+import { flights, start, onTraffic, matches, left, note, status } from '../traffic.js';
+
+let n = 40; const SORT = { long: (a, b) => b.km - a.km, fast: (a, b) => b.kt - a.kt, soon: (a, b) => (a.to ? a.l / a.kt : 1e9) - (b.to ? b.l / b.kt : 1e9), left: (a, b) => b.l - a.l, high: (a, b) => b.alt - a.alt };
+const row = (f) => `<li><a class="fr" href="./globe.html#${f.cs}"><span class="nm"><b>${esc(f.cs)}</b><small>${esc(f.airline)}</small></span><span class="rt">${f.to ? `<b>${esc(f.from.city)} <i>to</i> ${esc(f.to.city)}</b>` : '<b class="q">Route not known</b>'}<small>${esc(f.plane?.name || f.type || 'Type not reported')}</small></span><span class="nu">${f.km ? fmt(f.km) + ' km' : '–'}</span><span class="nu">${f.km ? `${fmt(f.l)} km<small>${hm(f.l / (f.kt * 1.852))}</small>` : '–'}</span><span class="nu">${fmt(f.kt * 1.852)} km/h</span></a><a class="cmp" href="./compare.html#${f.cs}" aria-label="Compare ${esc(f.cs)}">Compare</a></li>`;
+function show() { const all = [...flights.values()], q = $('fq').value, v = all.filter((f) => matches(f, q)); v.forEach((f) => { f.l = left(f); }); v.sort(SORT[$('fs').value]); $('fn').textContent = all.length ? fmt(q ? v.length : all.length) : '–'; $('ft').textContent = all.length ? `${q ? 'matching' : 'airline flights heard'}. ${status.done < status.total ? note() + '.' : ''}` : note(); $('flist').innerHTML = v.slice(0, n).map(row).join('') || (all.length ? '<li class="none">No flights match. Try a city, an airline or a flight such as QFA1.</li>' : ''); $('fmore').hidden = v.length <= n; }
+$('fq').addEventListener('input', () => { n = 40; show(); }); $('fs').addEventListener('change', () => { n = 40; show(); }); $('fmore').addEventListener('click', () => { n += 80; show(); }); const h = decodeURIComponent(location.hash.slice(1)); if (h) $('fq').value = h;
+onTraffic(show); show(); start(); setInterval(() => { if (!document.hidden && !document.activeElement?.closest('#flist')) show(); }, 20000);

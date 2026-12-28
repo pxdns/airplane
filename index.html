@@ -1,58 +1,21 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
 <title>Firefly Air Race</title>
-<meta name="description" content="Race 137 real aircraft, from the Wright Flyer to the A380, and see which of them are in the air right now.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f3f3ee">
-<meta property="og:title" content="Firefly Air Race"><meta property="og:description" content="Race 137 real aircraft, and see which of them are in the air right now."><meta property="og:image" content="./og.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<script>try{var t=localStorage.getItem('firefly-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}</script>
+<meta name="description" content="Watch the world's airliners on a globe, compare your flight's speed, and race 137 real aircraft."><meta property="og:title" content="Firefly Air Race"><meta property="og:description" content="Watch the world's airliners on a globe, compare your flight's speed, and race 137 real aircraft.">
+<!--head-->
 </head>
-<body>
-<canvas id="studio" aria-hidden="true"></canvas><canvas id="gl" hidden aria-label="Live 3D view of the race"></canvas>
+<body class="home">
+<canvas id="studio" aria-hidden="true"></canvas>
 <div id="site">
-<div class="frame" aria-hidden="true"></div>
-<header><a class="brand" href="#top">Firefly Air Race</a><nav aria-label="Sections"><a href="#sky">Live</a><a href="#hangar">Hangar</a><a href="#board">Fly</a><button type="button" id="theme">Auto</button></nav></header>
-<nav id="rail" aria-label="Sheets"></nav>
-<main>
-  <section id="top" data-name="Cover" data-plane="conc" data-pose="cover"><h1>Firefly Air Race</h1><div class="foot"><p class="lede">Race <span data-count></span> real aircraft, from the Wright Flyer to the A380.</p><p class="meta">Airliners since 1926, and seven legends.</p></div></section>
-  <section id="sky" data-name="In the air now" data-pose="none"><div class="split"><div><h2>In the air now</h2><div class="picks"><label>Around <select id="hub"></select></label><div id="ranges" role="group" aria-label="Range"></div></div><p class="stat"><b id="liveN">–</b> <span id="liveT">Listening…</span></p><ul id="liveTypes"></ul><div id="livePick" aria-live="polite"></div></div><div class="scope"><canvas id="scope" tabindex="0" role="img" aria-label="Scope of live airliners. Use the arrow keys to step through them."></canvas><p class="meta" id="liveSrc"></p></div></div><p class="fine">Open-source flight data. Aircraft broadcast their own position by ADS-B radio, and volunteers on <a href="https://www.adsb.lol" target="_blank" rel="noopener">adsb.lol</a> and <a href="https://airplanes.live" target="_blank" rel="noopener">airplanes.live</a> share what they receive. Only airliner types in the hangar are shown. Private, military and owner-restricted aircraft are left out.</p></section>
+<!--top-->
+<main id="main">
+  <section id="top" data-name="Cover" data-plane="conc" data-pose="cover"><h1>Firefly Air Race</h1><div class="foot"><p class="lede">See every airliner we can hear, and race <span data-count></span> of the best.</p><nav class="doors" aria-label="Start here"><a href="./globe.html">Open the globe</a><a href="./compare.html">Compare my flight</a><a href="./fly.html">Start a race</a></nav></div></section>
   <div id="features"></div>
-  <section id="hangar" data-name="Hangar" data-pose="none"><h2>Hangar</h2><div id="hang1"></div></section>
-  <section id="board" data-name="Fly" data-pose="board"><form id="pass" autocomplete="off"><label class="call"><span>Callsign</span><input id="call" maxlength="18" value="Firefly 7" spellcheck="false"></label>
-    <div class="fields">
-      <fieldset><legend>Race</legend><label><input type="radio" name="mode" value="close"><span>Side by side</span></label><label><input type="radio" name="mode" value="hand"><span>Handicap</span></label><label><input type="radio" name="mode" value="true"><span>True speed</span></label></fieldset>
-      <fieldset><legend>Route</legend><label><input type="radio" name="route" value="sky"><span>Above the clouds</span></label><label><input type="radio" name="route" value="low"><span>Over the fields</span></label></fieldset>
-      <fieldset><legend>Light</legend><label><input type="radio" name="time" value="auto"><span>Match theme</span></label><label><input type="radio" name="time" value="night"><span>Night</span></label><label><input type="radio" name="time" value="sunset"><span>Sunset</span></label></fieldset>
-      <fieldset><legend>Distance</legend><label><input type="radio" name="dist" value="2"><span>2 km</span></label><label><input type="radio" name="dist" value="5"><span>5 km</span></label><label><input type="radio" name="dist" value="25"><span>25 km</span></label></fieldset>
-      <label class="role"><span>Role</span><select id="role"><option>Airline captain</option><option>Race pilot</option><option>Night freight pilot</option><option>Smuggler</option></select></label></div>
-    <p class="fine">Side by side squeezes the speeds so everyone stays in sight. Handicap and true speed use real ones.</p>
-    <div class="go"><p id="stub"></p><button class="solid" id="enter">Take off</button></div></form></section>
 </main>
-<footer><p>The aircraft and their figures are real. The race and the paint are not. Flying at top speed near the ground is fiction.</p><p><a href="https://github.com/pxdns/airplane" target="_blank" rel="noopener">Source on GitHub</a><span id="clockNow"></span></p></footer>
+<!--bottom-->
 </div>
-
-<div id="boot" hidden role="status"><svg viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M32 5c2.6 3 3.6 7.4 3.6 12.4v5.2L58 37.4v5.2l-22.4-6.2-.7 9.6H29.1l-.7-9.6L6 42.6v-5.2l22.4-14.8v-5.2C28.4 12.4 29.4 8 32 5z"/></svg><i><b id="bootL"></b></i><p id="bootT">Loading the race</p></div>
-
-<div id="hud" hidden>
-  <div id="strip"><div id="line"></div><div id="info"><span id="pos"></span><span id="clock"></span></div><div id="radio" class="glass" role="status"></div></div>
-  <div id="count"></div>
-  <div id="side"><button class="glass" id="view">Chase</button><button class="glass" id="ff" aria-pressed="false">Time 1×</button><button class="glass" id="snd" aria-pressed="false">Sound off</button></div>
-  <div id="read"><div class="nm" id="nm"></div><div class="sp"><span id="spd"></span> <small>km/h</small></div><div id="sub"></div><label>Throttle <input id="thr" type="range" min="50" max="100" value="100"></label></div>
-  <div id="stick" aria-label="Steering stick"><div id="knob"></div></div>
-  <div id="bar"><button class="glass" id="bPlanes">Hangar</button><button class="glass" id="bRace">Race setup</button><button class="glass" id="bGo">Restart</button></div>
-</div>
-<aside class="panel" id="shPlanes" hidden><header><h3>Hangar</h3><button data-x>Done</button></header><div id="hang2"></div></aside>
-<aside class="panel" id="shRace" hidden><header><h3>Race setup</h3><button data-x>Close</button></header><form id="setup" class="fields">
-  <fieldset><legend>Race</legend><label><input type="radio" name="mode" value="close"><span>Side by side</span></label><label><input type="radio" name="mode" value="hand"><span>Handicap</span></label><label><input type="radio" name="mode" value="true"><span>True speed</span></label></fieldset>
-  <fieldset><legend>Route</legend><label><input type="radio" name="route" value="sky"><span>Above the clouds</span></label><label><input type="radio" name="route" value="low"><span>Over the fields</span></label></fieldset>
-  <fieldset><legend>Light</legend><label><input type="radio" name="time" value="auto"><span>Match theme</span></label><label><input type="radio" name="time" value="night"><span>Night</span></label><label><input type="radio" name="time" value="sunset"><span>Sunset</span></label></fieldset>
-  <fieldset><legend>Distance</legend><label><input type="radio" name="dist" value="2"><span>2 km</span></label><label><input type="radio" name="dist" value="5"><span>5 km</span></label><label><input type="radio" name="dist" value="25"><span>25 km</span></label></fieldset>
-  <button class="solid">Start this race</button><button type="button" id="home" class="link">Back to the site</button></form></aside>
-<aside class="panel" id="res" hidden><header><h3 id="resT">Results</h3><button data-x>Keep flying</button></header><div id="resB"></div><button id="again" class="solid">Race again</button></aside>
 <noscript>This site needs JavaScript and WebGL.</noscript>
-<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/pages/home.js"></script>
 </body>
 </html>

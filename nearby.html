@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Near an airport | Firefly Air Race</title>
+<meta name="description" content="Airliners around a city right now, on a live scope."><meta property="og:title" content="Near an airport | Firefly Air Race"><meta property="og:description" content="Airliners around a city right now, on a live scope.">
+<!--head-->
+</head>
+<body class="">
+<div id="site">
+<!--top-->
+<main id="main">
+<section id="sky" class="page"><div class="split"><div><h1>Nearby</h1><div class="picks"><label>Around <select id="hub"></select></label><div id="ranges" role="group" aria-label="Range"></div></div><p class="stat"><b id="liveN">–</b> <span id="liveT">Listening…</span></p><ul id="liveTypes"></ul><div id="livePick" aria-live="polite"></div></div><div class="scope"><canvas id="scope" tabindex="0" role="img" aria-label="Scope of live airliners. Use the arrow keys to step through them."></canvas><p class="meta" id="liveSrc"></p></div></div><p class="fine">Open-source flight data. Aircraft broadcast their own position by ADS-B radio, and volunteers on <a href="https://www.adsb.lol" target="_blank" rel="noopener">adsb.lol</a> and <a href="https://airplanes.live" target="_blank" rel="noopener">airplanes.live</a> share what they receive. Only airliner types in the hangar are shown. Private, military and owner-restricted aircraft are left out.</p></section>
+</main>
+<!--bottom-->
+</div>
+<noscript>This site needs JavaScript and WebGL.</noscript>
+<script type="module" src="/src/pages/nearby.js"></script>
+</body>
+</html>
