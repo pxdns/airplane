@@ -1,0 +1,22 @@
+{
+  "name": "airplane",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Firefly Air Race: 137 real aircraft, one night sky.",
+  "type": "module",
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview",
+    "test": "node --test"
+  },
+  "dependencies": { "three": "0.147.0" },
+  "devDependencies": {
+    "@fontsource/b612": "^6.0.0",
+    "@fontsource/saira-condensed": "^6.0.1",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

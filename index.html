@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Firefly Air Race</title>
+<meta name="description" content="Race 137 real aircraft above moonlit clouds, from the Wright Flyer to the A380, Concorde and the X-15.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060a16">
+<meta property="og:title" content="Firefly Air Race"><meta property="og:description" content="Race 137 real aircraft above moonlit clouds."><meta property="og:image" content="./og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="gl" aria-label="Live 3D view of the race"></canvas>
+
+<main id="site">
+  <section id="hero">
+    <nav class="wrap"><a class="brand" href="#hero"><svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><circle cx="32" cy="52" r="11" fill="#ffe14d" opacity=".28"/><path d="M32 5c2.6 3 3.6 7.4 3.6 12.4v5.2L58 37.4v5.2l-22.4-6.2-.7 9.6H29.1l-.7-9.6L6 42.6v-5.2l22.4-14.8v-5.2C28.4 12.4 29.4 8 32 5z" fill="#e8eefb"/><path d="M28.9 46.8h6.2c1 4.4-.3 9.2-3.1 12.7-2.8-3.5-4.1-8.3-3.1-12.7z" fill="#ffe14d"/></svg>Firefly Air Race</a><a href="#hangar">Hangar</a><a href="#board">Board</a></nav>
+    <div class="wrap copy"><h1>The whole sky,<br>after dark</h1><p><b id="nAll"></b> real aircraft. Every major airliner family since the 1920s, plus a few legends, racing over a moonlit cloud deck.</p><div class="go"><a class="btn" href="#board">Get your boarding pass</a><a class="btn ghost" href="#hangar">Walk the hangar</a></div><div id="load" role="status">Loading…</div></div>
+  </section>
+
+  <section id="hangar"><div class="wrap"><h2>Pick your grid</h2><p class="lead">Outlines are drawn to the same scale. Choose up to ten aircraft to race.</p><div class="hang" id="hang1"></div></div></section>
+
+  <section id="ways"><div class="wrap"><h2>Three ways to race, two skies</h2><div class="cols">
+    <div><h3>Side by side</h3><p>Speeds are squeezed so the whole grid stays in sight. The finishing order is still the real one.</p></div>
+    <div><h3>Handicap</h3><p>Real speeds. The slowest sets off first and everyone reaches the line within a breath of each other.</p></div>
+    <div><h3>True speed</h3><p>Real speeds from the same start line. Put a Twin Otter next to Concorde and see what happens.</p></div>
+    <div><h3>Above the clouds</h3><p>Moon, stars, lightning inside the cloud deck and city lights through the gaps.</p></div>
+    <div><h3>Over the fields</h3><p>Down low over lavender, sunflowers and cypress lines, with fireflies and lit farmhouse windows.</p></div>
+    <div><h3>Night or sunset</h3><p>Fly under the moon, or switch to a low golden sun.</p></div>
+  </div></div></section>
+
+  <section id="board"><div class="wrap"><h2>Your boarding pass</h2>
+    <form id="pass" autocomplete="off"><div class="main">
+      <label class="full">Callsign<input id="call" maxlength="18" value="Firefly 7"></label>
+      <label class="full">Your role<select id="role"><option>Airline captain</option><option>Race pilot</option><option>Night freight pilot</option><option>Smuggler</option></select></label>
+      <label class="full">Aircraft<select id="ac"></select></label>
+      <label>Route<select id="rt"><option value="sky">Above the clouds</option><option value="low">Over the fields</option></select></label>
+      <label>Time<select id="tm"><option value="night">Night</option><option value="sunset">Sunset</option></select></label>
+      <label class="full">Race<select id="md"><option value="close">Side by side</option><option value="hand">Handicap</option><option value="true">True speed</option></select></label></div>
+      <div class="stub"><div><small>Now boarding</small><div class="big" id="stubName">Firefly 7</div><div id="stubInfo"></div></div><button id="enter">Take off</button></div></form>
+    <p id="note">Firefly Air Race is make-believe, and so are the paint schemes. The aircraft and their figures are real. Jet speeds are the certified maximum at cruising height, so flying that fast down low is pure fiction.</p></div></section>
+</main>
+
+<div id="hud" hidden>
+  <div id="strip"><div id="line"></div><div id="info"><span id="pos"></span><span id="clock"></span></div><div id="radio" class="glass" role="status"></div></div>
+  <div id="count"></div>
+  <div id="side"><button class="glass" id="view">Chase</button><button class="glass" id="ff" aria-pressed="false">Time 1×</button><button class="glass" id="snd" aria-pressed="false">Sound off</button></div>
+  <div id="read"><div class="nm" id="nm"></div><div class="sp"><span id="spd"></span> <small>km/h</small></div><div id="sub"></div><label>Throttle <input id="thr" type="range" min="50" max="100" value="100"></label></div>
+  <div id="stick" aria-label="Steering stick"><div id="knob"></div></div>
+  <div id="bar"><button class="glass" id="bPlanes">Hangar</button><button class="glass" id="bRace">Race setup</button><button class="glass" id="bGo">Restart</button></div>
+</div>
+<aside class="sheet" id="shPlanes" hidden><header><h3>Hangar</h3><button data-x>Done</button></header><div class="hang" id="hang2"></div></aside>
+<aside class="sheet" id="shRace" hidden><header><h3>Race setup</h3><button data-x>Close</button></header><form id="setup">
+  <fieldset><legend>Race</legend><div class="opt"><label><input type="radio" name="mode" value="close">Side by side, speeds squeezed</label><label><input type="radio" name="mode" value="hand">Handicap, slowest first</label><label><input type="radio" name="mode" value="true">True speed, same start line</label></div></fieldset>
+  <fieldset><legend>Route</legend><div class="opt two"><label><input type="radio" name="route" value="sky">Above the clouds</label><label><input type="radio" name="route" value="low">Over the fields</label></div></fieldset>
+  <fieldset><legend>Time</legend><div class="opt two"><label><input type="radio" name="time" value="night">Night</label><label><input type="radio" name="time" value="sunset">Sunset</label></div></fieldset>
+  <fieldset><legend>Distance</legend><div class="opt three"><label><input type="radio" name="dist" value="2">2 km</label><label><input type="radio" name="dist" value="5">5 km</label><label><input type="radio" name="dist" value="25">25 km</label></div></fieldset>
+  <button class="wide">Start this race</button><button type="button" id="home" class="wide ghost">Back to the front page</button></form></aside>
+<aside class="sheet" id="res" hidden><header><h3 id="resT">Results</h3><button data-x>Keep flying</button></header><div id="resB"></div><button id="again" class="wide">Race again</button></aside>
+<noscript>This race needs JavaScript and WebGL.</noscript>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
