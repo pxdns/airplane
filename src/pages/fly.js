@@ -4,6 +4,7 @@ import { S, $, save, onChange, changed } from '../state.js';
 import { setStudio, theme as studioTheme, testFrames } from '../studio.js';
 
 import { sound } from '../sound.js';
+import { tilt } from '../tilt.js';
 import { picker, rivals } from '../picker.js';
 
 import { fromLink, toLink } from '../challenge.js';
@@ -15,7 +16,7 @@ form.addEventListener('input', () => { S.call = $('call').value.trim() || 'Firef
 // Take off: the race engine and its world load only now
 let enter = null, going = false; const bootEl = $('boot');
 form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
-form.addEventListener('submit', async (e) => { e.preventDefault(); if (going) return; going = true; sound.turn(S.snd); const y = scrollY; try { if (!enter) { bootEl.hidden = false; const mod = await import('../race.js'); mod.target(dare?.beat); enter = await mod.boot({ tell: (t, k) => { $('bootT').textContent = t; $('bootL').style.transform = `scaleX(${k})`; }, exit: () => { document.body.classList.remove('racing'); $('site').hidden = false; $('studio').hidden = false; for (const k of ['mode', 'route', 'time', 'dist']) form.elements[k].value = String(S[k]); changed(); scrollTo({ top: y, behavior: 'instant' }); changed('site'); } }); } $('site').hidden = true; $('studio').hidden = true; document.body.classList.add('racing'); await enter(); } catch (err) { console.error(err); S.site = true; $('site').hidden = false; $('studio').hidden = false; $('hud').hidden = true; document.body.classList.remove('racing'); $('stub').textContent = 'This device could not start the 3D race. A recent version of Chrome, Edge, Safari or Firefox should work.'; } finally { bootEl.hidden = true; going = false; } });
+form.addEventListener('submit', async (e) => { e.preventDefault(); if (going) return; going = true; if (S.tilt !== false) tilt.start(); sound.turn(S.snd); const y = scrollY; try { if (!enter) { bootEl.hidden = false; const mod = await import('../race.js'); mod.target(dare?.beat); enter = await mod.boot({ tell: (t, k) => { $('bootT').textContent = t; $('bootL').style.transform = `scaleX(${k})`; }, exit: () => { document.body.classList.remove('racing'); $('site').hidden = false; $('studio').hidden = false; for (const k of ['mode', 'route', 'time', 'dist']) form.elements[k].value = String(S[k]); changed(); scrollTo({ top: y, behavior: 'instant' }); changed('site'); } }); } $('site').hidden = true; $('studio').hidden = true; document.body.classList.add('racing'); await enter(); } catch (err) { console.error(err); S.site = true; $('site').hidden = false; $('studio').hidden = false; $('hud').hidden = true; document.body.classList.remove('racing'); $('stub').textContent = 'This device could not start the 3D race. A recent version of Chrome, Edge, Safari or Firefox should work.'; } finally { bootEl.hidden = true; going = false; } });
 
 setStudio(S.sel, 'board'); if (window.__test) window.__page = { S, testFrames, setStudio, seen: () => {} };
 

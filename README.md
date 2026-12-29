@@ -35,7 +35,8 @@
 
 - **Pick your aircraft** on the Race page, or change it mid-race. Record breakers, supersonic and military types have their own tabs.
 - **Story: The Long Valley.** Seven chapters on foot and in the air. Walk around Firefly Field, talk to the people who live there, qualify on the rifle range, fly a check ride, then defend the place. Cutscenes, homes to buy, a hotel to fly to, and a world map. Progress is kept in the browser. On the range the front camera can watch for flinching: frames are compared in memory on the device and never stored or sent.
-- **Cockpit view** with working instruments.
+- **Cockpit view** with working instruments, and a radio that plays live stations found through [Radio Browser](https://www.radio-browser.info).
+- **Steer by moving**: the mouse is captured on a computer, and a phone steers by tilting.
 - **Explore freely.** An endless valley with fields, hills, cliffs and three lakes, from the treetops to above the clouds, at sunset, by day or at night. Twelve hot-air balloons are hidden around it, shown on a live map. Let go of the stick and the aircraft levels itself.
 - **Dogfight** in anything from a Phantom to a jumbo: guns that overheat, homing missiles, an aiming circle that leads the target, pilots on both sides, damage, smoke and explosions.
 - **Real motion blur** worked out per pixel, and an over-the-shoulder camera.

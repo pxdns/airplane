@@ -19,7 +19,7 @@
       <label class="role"><span>Rivals</span><select id="rivals"></select></label>
       <label class="role"><span>Callsign</span><input id="call" maxlength="18" value="Firefly 7" spellcheck="false"></label>
       <label class="role"><span>Role</span><select id="role"><option>Airline captain</option><option>Race pilot</option><option>Night freight pilot</option><option>Smuggler</option></select></label></div>
-    <p class="fine">The story starts on foot at Firefly Field: talk to people, train, fly missions, buy a home. It saves in this browser. Explore has no race at all: fly anywhere, find twelve balloons and use the map. Side by side squeezes the speeds so everyone stays in sight, with rings to fly through for a burst. Handicap and true speed use real speeds and no rings. Steer with the stick, arrow keys or WASD. While exploring, hold Shift to boost and press Q to roll. In a dogfight, fly with the mouse, click or press Space to fire, and right-click or press F for a missile. <button type="button" class="link" id="link">Copy a link to this race</button></p>
+    <p class="fine">The story starts on foot at Firefly Field: talk to people, train, fly missions, buy a home. It saves in this browser. Explore has no race at all: fly anywhere, find twelve balloons and use the map. Side by side squeezes the speeds so everyone stays in sight, with rings to fly through for a burst. Handicap and true speed use real speeds and no rings. Click once and move the mouse to steer, or tilt your phone. Arrow keys, WASD and the on-screen stick work too. While exploring, hold Shift to boost and press Q to roll. In a dogfight, click or press Space to fire, and right-click or press F for a missile. M switches the radio on, N changes station. <button type="button" class="link" id="link">Copy a link to this race</button></p>
     <div class="go"><p id="stub"></p><button class="solid" id="enter">Take off</button></div></form></section>
 </main>
 <!--bottom-->
@@ -31,7 +31,9 @@
   <div id="count"></div><div id="hint" hidden aria-hidden="true"><svg viewBox="0 0 24 40"><path d="M4 4l14 16L4 36"/></svg></div>
   <canvas id="sight" aria-hidden="true"></canvas>
   <canvas id="map" aria-label="Map of the land around you"></canvas>
-  <div id="side"><button class="glass" id="view">Shoulder</button><button class="glass" id="ff" aria-pressed="false">Time 1×</button><button class="glass" id="roll" hidden>Roll</button><button class="glass" id="snd" aria-pressed="true">Sound on</button></div>
+  <div id="side"><button class="glass" id="view">Shoulder</button><button class="glass" id="ff" aria-pressed="false">Time 1×</button><button class="glass" id="roll" hidden>Roll</button><button class="glass" id="radioB">Radio</button><button class="glass" id="menuB">Menu</button></div>
+  <div id="tuner" class="glass" hidden><div id="tunerH"><b id="station">Off</b><button id="closeS">Close</button></div><p id="from"></p><div id="bands"></div><div id="tunerB"><button id="skipS">Next station</button><button id="offS">Radio off</button></div><label>Radio volume <input id="volS" type="range" min="0" max="100" value="55"></label><div id="tunerB2"><button id="snd" aria-pressed="true">Sound on</button><button id="tilt" hidden>Tilt steering off</button></div><p id="credit">Live stations from the Radio Browser community directory.</p></div>
+  <p id="air" aria-live="polite"></p><i id="cur" hidden></i><p id="grab" class="glass" hidden>Click to steer with the mouse. Esc lets go.</p>
   <div id="read"><div class="nm" id="nm"></div><div class="sp"><span id="spd"></span> <small>km/h</small></div><div id="sub"></div><div id="hull" aria-hidden="true"><i id="hp"></i></div><label>Throttle <input id="thr" type="range" min="50" max="100" value="100"></label></div>
   <p id="goal" class="glass" hidden></p>
   <button id="act" class="solid" hidden></button>
