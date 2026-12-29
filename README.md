@@ -37,6 +37,7 @@
 - **Story: The Long Valley.** Seven chapters on foot and in the air. Walk around Firefly Field, talk to the people who live there, qualify on the rifle range, fly a check ride, then defend the place. Cutscenes, homes to buy, a hotel to fly to, and a world map. Progress is kept in the browser. On the range the front camera can watch for flinching: frames are compared in memory on the device and never stored or sent.
 - **Cockpit view** with working instruments, and a radio that plays live stations found through [Radio Browser](https://www.radio-browser.info).
 - **Steer by moving**: the mouse is captured on a computer, and a phone steers by tilting.
+- **Real flight model** in free flight. Each aircraft has its own weight, wing and engines, so a Cessna floats, a jumbo is slow to answer, and Concorde needs room. Pull too hard when slow and it stalls.
 - **Explore freely.** An endless valley with fields, hills, cliffs and three lakes, from the treetops to above the clouds, at sunset, by day or at night. Twelve hot-air balloons are hidden around it, shown on a live map. Let go of the stick and the aircraft levels itself.
 - **Dogfight** in anything from a Phantom to a jumbo: guns that overheat, homing missiles, an aiming circle that leads the target, pilots on both sides, damage, smoke and explosions.
 - **Real motion blur** worked out per pixel, and an over-the-shoulder camera.
@@ -88,7 +89,9 @@ Import this repo at [vercel.com/new](https://vercel.com/new) and press Deploy. `
 | `src/picker.js` | The aircraft picker on the Race page |
 | `src/challenge.js` | Rings, bursts and challenge links |
 | `src/sound.js` | Plays the recordings by engine type, with distance, direction, Doppler and sonic booms |
-| `src/explore.js` | Free flight handling, the balloons and the map |
+| `src/flight.js` | The free flight model: thrust, lift, drag and gravity on each aircraft, stepped 60 times a second |
+| `src/planes.json` | Mass, wing area, thrust or power for every aircraft, which make each one fly differently |
+| `src/explore.js` | The dogfight's simpler handling, the balloons and the map |
 | `src/combat.js`, `src/fx.js`, `src/sight.js` | The dogfight: rules, effects and gunsight |
 | `src/story.js` | Story text, chapters, homes and saves |
 | `src/stage.js`, `src/town.js` | Walking, talking, the range and cutscenes; the airfield, hotel, people and cockpit |
@@ -106,7 +109,7 @@ Import this repo at [vercel.com/new](https://vercel.com/new) and press Deploy. `
 
 There are no downloaded models or textures. Every shape and surface is made in code. Every sound is a real recording, listed in [`public/sounds/CREDITS.md`](public/sounds/CREDITS.md).
 
-To add an airliner, add one row to `src/fleet.js`. The 3D model, outline, hangar row and race entry follow from it.
+To add an airliner, add one row to `src/fleet.js` and its mass, wing area and thrust to `src/planes.json`. The 3D model, outline, hangar row, race entry and handling follow from them.
 
 ## Live flight data
 
