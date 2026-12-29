@@ -22,5 +22,6 @@ Every sound is a recording. None is synthesised or AI-generated. All are CC0 (pu
 | wind.mp3 | [Strong wind in a desert](https://freesound.org/people/lextrack/sounds/344887/) | lextrack |
 | crickets.mp3 | [Crickets ambient noise](https://opengameart.org/content/crickets-ambient-noise-loopable) | Wolfgang_ |
 | thunder-1.mp3, thunder-2.mp3 | [Thunder #1](https://bigsoundbank.com/thunder-s2718.html) and [Thunder #6](https://bigsoundbank.com/thunder-6-s3179.html) | Joseph SARDIN, Axeline T. |
+| guns.mp3, shot.mp3 | PPSh-41 and Mosin-Nagant, from [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak and team |
 
 The loops were cut by the open-source projects [Molen](https://github.com/bendyline/molen) and [Overbuilt](https://github.com/DevWolf11/Overbuilt), which release them on the same terms.

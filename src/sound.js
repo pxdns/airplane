@@ -25,8 +25,10 @@ export function mixer(ac, load = (n) => fetch(`${BASE}${n}.mp3`).then((r) => { i
   const need = (p) => { const f = FAMILIES[family(p)]; return [...new Set([...f.back, ...f.front])]; };
   function voice(p) { const F = FAMILIES[family(p)], back = quiet(), front = quiet(), far = ac.createBiquadFilter(), g = quiet(), side = pan(); far.type = 'lowpass'; far.frequency.value = 9000; back.connect(far); front.connect(far); far.connect(g).connect(side).connect(out); const srcs = [...F.back.map((n) => start(bufs.get(n + true), back, true)), ...F.front.map((n) => start(bufs.get(n + true), front, true))]; const v = { p, F, back, front, far, g, side, srcs, rate: pitch(p), hush: false }; voices.set(p.id, v); return v; }
   const play = (n, vol = 1, at = 0, where = 0, rate = 1) => { const b = bufs.get(n + false); if (!b) return void get(n, false); const g = ac.createGain(), s = pan(); g.gain.value = vol; s.pan.value = where; g.connect(s).connect(out); const x = start(b, g, false, at); x.playbackRate.value = rate; x.onended = () => { g.disconnect(); s.disconnect(); }; };
+  // Your own guns run as one loop for as long as the trigger is held
+  let gun = null, gunG = null; const guns = (on) => { const b = bufs.get('gunstrue'); if (on && !gun) { if (!b) return void get('guns'); gunG = quiet(); gunG.connect(out); gun = start(b, gunG, true); go(gunG.gain, .75, ac.currentTime, .008); } else if (!on && gun) { const s = gun, g = gunG; gun = null; go(g.gain, 0, ac.currentTime, .03); s.stop(ac.currentTime + .25); s.onended = () => g.disconnect(); play('shot', .55, ac.currentTime, 0, .85); } };
   return {
-    play, voices, out, warm: (p) => Promise.all(need(p).map((n) => get(n))), extras: () => Promise.all([get('wind').then(() => bufs.has('windtrue') && start(bufs.get('windtrue'), beds.wind, true)), get('crickets').then(() => bufs.has('cricketstrue') && start(bufs.get('cricketstrue'), beds.crickets, true)), get('sonic-boom', false), get('thunder-1', false), get('thunder-2', false)]),
+    play, guns, voices, out, warm: (p) => Promise.all(need(p).map((n) => get(n))), extras: () => Promise.all([get('wind').then(() => bufs.has('windtrue') && start(bufs.get('windtrue'), beds.wind, true)), get('crickets').then(() => bufs.has('cricketstrue') && start(bufs.get('cricketstrue'), beds.crickets, true)), get('sonic-boom', false), get('guns'), get('shot', false), get('thunder-1', false), get('thunder-2', false)]),
     grid(planes) { const ids = new Set(planes.map((p) => p.id)); for (const [id, v] of voices) if (!ids.has(id)) { v.srcs.forEach((s) => s.stop()); v.side.disconnect(); voices.delete(id); } for (const p of planes) if (!voices.has(p.id)) { const n = need(p); if (n.every((k) => bufs.has(k + true))) voice(p); else n.forEach((k) => get(k)); } },
     // list: { id, dist, side -1..1, behind -1..1 (1 is right behind it), near: closing speed in m/s, thr, me }
     set(list, { speed = 80, low = false, night = false, still = false } = {}, t = ac.currentTime) {
@@ -43,5 +45,6 @@ const state = () => { if (ac) (on && shown && !document.hidden ? ac.resume() : a
 export const sound = {
   wake() { if (!on || !Ctx) return; if (!ac) { ac = new Ctx({ latencyHint: 'interactive' }); M = mixer(ac); M.extras(); document.addEventListener('visibilitychange', state); } shown = true; state(); },
   turn(v) { on = v; if (v) this.wake(); state(); }, hide() { shown = false; state(); }, get live() { return !!M && on && shown && ac.state === 'running'; }, get mixer() { return M; },
+  guns(v) { if (this.live || !v) M?.guns(v); },
   play(n, vol, wait = 0, side, rate) { if (this.live) M.play(n, vol, ac.currentTime + wait, side, rate); },
 };
