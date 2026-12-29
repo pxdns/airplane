@@ -67,3 +67,5 @@ footer{position:relative;border-top:1px solid var(--line);margin-inline:var(--p)
 
 .call span{color:var(--mid);font-size:15px}.call input{display:block;width:100%;border:0;background:none;font-weight:500;font-size:clamp(50px,10.5vw,150px);letter-spacing:-.06em;line-height:1.1;padding:0;margin-left:-.05em;outline-offset:0;border-radius:0;text-overflow:ellipsis}
 #dare{font-size:20px;color:var(--act);margin-bottom:10px}#res .say{color:var(--ink);font-size:17px;padding:0;max-width:none}#share{margin-top:14px;min-height:44px}.fine .link{min-height:32px;color:var(--ink)}
+
+#hint{position:absolute;width:24px;height:40px;right:14px;filter:drop-shadow(0 1px 3px #0008)}#hint.l{right:auto;left:14px;transform:scaleX(-1)}#hint path{fill:none;stroke:#ffce57;stroke-width:5}@media(max-width:820px){#hint.r{right:112px}}
