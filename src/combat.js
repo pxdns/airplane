@@ -14,7 +14,7 @@ export function lead(q, to) { const r = rel(q, to), n = nose(to); let t = len(r)
 
 // list: [{ id, kmh, size }], the first one is the player. Their side gets every second aircraft after that
 export function arena(list, rnd = Math.random) {
-  const count = [0, 0], ships = list.map((p, i) => { const team = i === 0 ? 0 : i % 2, k = count[team]++, side = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 150, v = dash(p.kmh); return { ...p, team, i, me: i === 0, hp: armour(p.size), max: armour(p.size), top: v, cool: 0, heat: 0, jam: false, kills: 0, hits: 0, turnT: rnd() * 6, hurt: -9, brk: 0, pick: 0, burst: 0, dead: 0, gone: false, tgt: null,
+  const count = [0, 0], ships = list.map((p, i) => { const team = p.team ?? (i === 0 ? 0 : i % 2), k = count[team]++, side = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 150, v = dash(p.kmh); return { ...p, team, i, me: i === 0, hp: armour(p.size) * (p.tough || 1), max: armour(p.size) * (p.tough || 1), top: v, cool: 0, heat: 0, jam: false, kills: 0, hits: 0, turnT: rnd() * 6, hurt: -9, brk: 0, pick: 0, burst: 0, dead: 0, gone: false, tgt: null,
     q: { x: side + (rnd() - .5) * 40, z: team ? -1900 - Math.abs(side) * .5 : Math.abs(side) * .5, y: 720 + (i ? (rnd() - .5) * 160 : 0), hd: team ? Math.PI : 0, bank: 0, pitch: 0, odo: 0, v, aim: 0 } }; });
   return { ships, me: ships[0], shots: [], missiles: [], events: [], t: 0, jump: 0, rack: RACK, load: 0, lock: 0, mark: null, over: null, end: 0, rnd };
 }

@@ -1,5 +1,5 @@
 // A race as a link: who flies, against whom, on what terms, and optionally the time to beat
-const PICK = { m: ['close', 'hand', 'true', 'explore', 'fight'], r: ['sky', 'low'], t: ['auto', 'night', 'sunset', 'day'], d: [2, 5, 25] };
+const PICK = { m: ['close', 'hand', 'true', 'explore', 'fight', 'story'], r: ['sky', 'low'], t: ['auto', 'night', 'sunset', 'day'], d: [2, 5, 25] };
 export function toLink(S, base, time) { const q = new URLSearchParams({ p: S.sel, v: S.on.filter((i) => i !== S.sel).join('.'), m: S.mode, r: S.route, t: S.time, d: S.dist }); if (time > 0) { q.set('b', time.toFixed(2)); q.set('n', S.call); } return `${base}?${q}`; }
 // Links come from strangers, so every part is checked against what the site offers
 export function fromLink(search, known) { const q = new URLSearchParams(search), sel = q.get('p'); if (!sel || !known(sel)) return null; const one = (k) => PICK[k].find((v) => String(v) === q.get(k)) ?? PICK[k][k === 'd' ? 1 : 0], on = [...new Set([sel, ...(q.get('v') || '').split('.').filter(known)])].slice(0, 10), b = +q.get('b');

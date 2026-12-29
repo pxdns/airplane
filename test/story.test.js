@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { BEATS, PEOPLE, HOMES, RIDE, EPILOGUE, PLACES, tidy, buy, advance, flinched, open } from '../src/story.js';
+import { byId } from '../src/fleet.js';
+import { World } from '../src/world.js';
+test('every beat has a real person, a goal and real aircraft', () => { for (const b of BEATS) { assert.ok(PEOPLE[b.who] && b.goal && b.lines.length); for (const [w] of [...b.lines, ...(b.after || []), ...EPILOGUE]) assert.ok(PEOPLE[w] || ['you', 'pilot'].includes(w), w); for (const id of [...(b.foes || []), ...(b.pals || [])]) assert.ok(byId(id), id); if (b.boss) assert.ok(b.foes.includes(b.boss)); } });
+test('the story runs from start to end and pays', () => { const s = tidy(null); for (let i = 0; i < BEATS.length; i++) { assert.equal(s.done, false); advance(s, 1); } assert.ok(s.done && s.cash >= 3700); advance(s); assert.equal(s.beat, BEATS.length); });
+test('homes cost what they say and damaged saves are repaired', () => { const s = tidy({ cash: 350 }); assert.equal(buy(s, 2), false); assert.ok(buy(s, 1)); assert.equal(s.cash, 50); assert.equal(s.home, 1); const t = tidy({ beat: 99, cash: 'x', homes: 'no', home: 3 }); assert.deepEqual([t.beat, t.cash, t.homes, t.home], [BEATS.length, 0, [0], 0]); });
+test('the hotel is locked until the check ride is done', () => { assert.ok(!open(tidy(null), PLACES[1])); assert.ok(open(tidy({ beat: 3 }), PLACES[1])); });
+test('the check ride wants what it says', () => { const m = {}; assert.ok(!RIDE[0].ok({ y: 200 }) && RIDE[0].ok({ y: 501 })); let t = 0; while (!RIDE[2].ok({ bank: 0, pitch: 0 }, .1, m)) t += .1; assert.ok(t > 5.5 && t < 6.5); });
+test('a jolt just before the shot is a flinch, one long before is not', () => { assert.ok(flinched([[9.9, .6]], 10)); assert.ok(!flinched([[9, .9]], 10)); assert.ok(!flinched([[9.9, .1]], 10)); });
+test('levelled ground is level, on both pads', () => { for (const [x, z, w, l, h] of World.PADS) for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) assert.ok(Math.abs(World.height(x + a * w, z + b * l) - h) < 1e-6); });

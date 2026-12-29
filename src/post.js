@@ -31,7 +31,7 @@ const RAYS = `varying vec2 v;uniform sampler2D t;uniform vec2 s;uniform float as
 // carries its own movement, so the one being followed stays sharp while the land streaks past
 const MOVE = `precision highp float;varying vec2 v;uniform highp sampler2D z;uniform mat4 iv,pv;uniform mat4 oi[10],op[10];uniform vec3 ob[10];uniform float n,k,asp;
  void main(){vec4 c=vec4(v*2.-1.,texture2D(z,v).r*2.-1.,1.),p=iv*c;p/=p.w;vec4 q=pv*vec4(p.xyz,1.);for(int i=0;i<10;i++){if(float(i)>=n)break;vec3 l=abs((oi[i]*vec4(p.xyz,1.)).xyz);if(l.x<ob[i].x&&l.y<ob[i].y&&l.z<ob[i].z){q=op[i]*vec4(p.xyz,1.);break;}}
-  vec2 u=q.w>.01?(v-(q.xy/q.w*.5+.5))*k:vec2(0.);float l=length(u*vec2(asp,1.));gl_FragColor=vec4(u*min(1.,.075/max(l,1e-5)),0.,1.);}`;
+  vec2 u=q.w>.01&&dot(p.xyz,p.xyz)>5.?(v-(q.xy/q.w*.5+.5))*k:vec2(0.);float l=length(u*vec2(asp,1.));gl_FragColor=vec4(u*min(1.,.075/max(l,1e-5)),0.,1.);}`;
 
 export function post(R) {
   const gl = R.getContext(), ok = R.capabilities.isWebGL2 && (R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float')); if (!ok) return null;

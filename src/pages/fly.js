@@ -9,7 +9,7 @@ import { picker, rivals } from '../picker.js';
 import { fromLink, toLink } from '../challenge.js';
 const dare = fromLink(location.search, byId); if (dare) { Object.assign(S, dare.set); save(); }
 picker($('pick')); rivals($('rivals')); const form = $('pass'); $('call').value = S.call; for (const k of ['mode', 'route', 'time', 'dist']) form.elements[k].value = String(S[k]); $('role').value = S.role; if (!$('role').value) $('role').selectedIndex = 0;
-const pass = () => { const p = byId(S.sel); $('stub').textContent = S.mode === 'explore' ? `${S.role}, ${p.name}, free flight.` : S.mode === 'fight' ? `${S.role}, ${p.name}, guns loaded.` : `${S.role}, ${p.name}, against ${S.on.length - 1} ${S.on.length === 2 ? 'other' : 'others'}.`; }; pass(); onChange((w) => { if (w === 'grid') { pass(); setStudio(S.sel, 'board'); } if (w === 'theme') studioTheme(); });
+const pass = () => { const p = byId(S.sel); $('stub').textContent = S.mode === 'story' ? `${S.role}, ${p.name}. The Long Valley.` : S.mode === 'explore' ? `${S.role}, ${p.name}, free flight.` : S.mode === 'fight' ? `${S.role}, ${p.name}, guns loaded.` : `${S.role}, ${p.name}, against ${S.on.length - 1} ${S.on.length === 2 ? 'other' : 'others'}.`; }; pass(); onChange((w) => { if (w === 'grid') { pass(); setStudio(S.sel, 'board'); } if (w === 'theme') studioTheme(); });
 form.addEventListener('input', () => { S.call = $('call').value.trim() || 'Firefly 7'; S.role = $('role').value; for (const k of ['mode', 'route', 'time']) S[k] = form.elements[k].value; S.dist = +form.elements.dist.value; save(); pass(); });
 
 // Take off: the race engine and its world load only now
