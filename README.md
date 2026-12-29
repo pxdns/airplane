@@ -34,6 +34,8 @@
 ## What you can do
 
 - **Pick your aircraft** on the Race page, or change it mid-race. Record breakers, supersonic and military types have their own tabs.
+- **Explore freely.** An endless valley with fields, hills, cliffs and three lakes, from the treetops to above the clouds, at sunset, by day or at night. Twelve hot-air balloons are hidden around it, shown on a live map. Let go of the stick and the aircraft levels itself.
+- **Colour looks**: Cinematic, Vivid or Natural, with sun shafts through the clouds.
 - **Fly through the rings** in side by side races. Each gives a burst of speed, stronger for several in a row, so a well-flown jumbo can beat a faster jet. Your best times are kept in your browser.
 - **Challenge a friend** with a link that carries the same planes, course and time to beat.
 - **Pick a grid** of up to ten from 79 jets, 34 turboprops, 15 propliners, 2 supersonic airliners, 28 military aircraft and 5 legends. Search, filter, or take a ready-made set.
@@ -81,6 +83,7 @@ Import this repo at [vercel.com/new](https://vercel.com/new) and press Deploy. `
 | `src/picker.js` | The aircraft picker on the Race page |
 | `src/challenge.js` | Rings, bursts and challenge links |
 | `src/sound.js` | Plays the recordings by engine type, with distance, direction, Doppler and sonic booms |
+| `src/explore.js` | Free flight handling, the balloons and the map |
 | `src/post.js` | Multisampled HDR rendering, bloom and tone curve for the race |
 | `src/models.js` | Hand-built models (Concorde, DC-3, Spitfire, SR-71 and others) and the modelling tools |
 | `src/world.js` | Sky, moon, clouds, city lights, fields, trees and fireflies |
