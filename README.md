@@ -111,9 +111,9 @@ Aircraft broadcast their own position by ADS-B radio, and volunteers receive and
 ## About the figures
 
 - **Speed** is the certified maximum operating Mach number for most jets, converted at 1,062 km/h for Mach 1 above 11 km. Other types use a published maximum or maximum cruise speed.
-- **Record dates and speeds** come from Wikipedia's [flight airspeed record](https://en.wikipedia.org/wiki/Flight_airspeed_record) page. The F-104, F-106, B-58, YF-12A and XB-70 were compared with the National Museum of the US Air Force. Other sizes and top speeds of the added military aircraft are published figures that have not been re-checked, and their shapes are simplified.
-- **Checked:** 69 of the 163 were compared with a reference, mainly [OpenAP](https://github.com/junzis/openap), [pycontrails](https://github.com/contrailcirrus/pycontrails), Wikipedia, NASA, the Smithsonian and manufacturer pages. They have `checked: true` in the data.
-- **Not yet checked:** the other 94 are well-known published figures that still need a second look. Corrections are welcome.
+- **Record dates and speeds** come from Wikipedia's [flight airspeed record](https://en.wikipedia.org/wiki/Flight_airspeed_record) page. Shapes of the military aircraft are simplified.
+- **Checked:** 144 of the 163 had both size and speed compared with a reference, to within about 2%. References include FAA and EASA type certificates, the FAA Aircraft Characteristics Database, an open table of [Wikipedia specifications](https://github.com/thwhitfield/Aircraft-Database), [OpenAP](https://github.com/junzis/openap), [pycontrails](https://github.com/contrailcirrus/pycontrails), NASA, the Smithsonian, the National Museum of the US Air Force and manufacturer pages. They have `checked: true` in the data. Sources often differ slightly, and top speeds depend on version and height.
+- **Not yet checked:** for the other 19, no reference confirmed one of the figures, or references disagree. The hangar says so on each. Corrections are welcome.
 - **Scope:** airliner types that entered service, one main version each or a few for big families, plus two still in testing. It is not every sub-variant ever built.
 - **Shapes** follow real dimensions and layouts but are simplified. Paint schemes are invented.
 - Flying at those speeds near the ground is fiction.

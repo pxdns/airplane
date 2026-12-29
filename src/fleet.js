@@ -14,7 +14,7 @@ const J = [
 ['comet','de Havilland Comet 4','de Havilland','UK',1949,33.99,35,3.05,20,'b4Q',840,81],
 ['tu104','Tupolev Tu-104B','Tupolev','USSR',1955,40.06,34.54,3.4,35,'b2Q',950,100],
 ['caravelle','Caravelle III','Sud Aviation','France',1955,32.01,34.3,3.2,20,'r2QC',805,80],
-['b707','Boeing 707-320B','Boeing','USA',1957,46.61,44.42,3.76,35,'w4Q',M(.9),189],
+['b707','Boeing 707-320B','Boeing','USA',1957,46.61,44.42,3.76,35,'w4Q',M(.887),189],
 ['dc8','Douglas DC-8-50','Douglas','USA',1958,45.87,43.41,3.73,30,'w4Q',M(.88),177],
 ['cv880','Convair 880','Convair','USA',1959,39.42,36.58,3.5,35,'w4Q',989,110],
 ['b720','Boeing 720','Boeing','USA',1959,41.25,39.88,3.76,35,'w4Q',M(.9),149],
@@ -30,7 +30,7 @@ const J = [
 ['yak40','Yakovlev Yak-40','Yakovlev','USSR',1966,20.36,25,2.4,0,'r3QT',550,32],
 ['b732','Boeing 737-200','Boeing','USA',1967,30.53,28.35,3.76,25,'w2Q',M(.82),130],
 ['f28','Fokker F28 Fellowship','Fokker','Netherlands',1967,29.61,25.07,3.3,16,'r2QT',843,85],
-['tu154','Tupolev Tu-154M','Tupolev','USSR',1968,47.9,37.55,3.8,35,'r3QT',950,180],
+['tu154','Tupolev Tu-154M','Tupolev','USSR',1968,48,37.55,3.8,35,'r3QT',935,180],
 ['b741','Boeing 747-100','Boeing','USA',1969,70.66,59.64,6.5,37.5,'w4FH',M(.92),366],
 ['dc10','McDonnell Douglas DC-10-30','McDonnell Douglas','USA',1970,55.5,50.4,6.02,35,'t3F',M(.88),270],
 ['l1011','Lockheed L-1011 TriStar','Lockheed','USA',1970,54.17,47.35,5.97,35,'t3FS',M(.9),256],
@@ -132,9 +132,9 @@ const R = [
 ['ju52','Junkers Ju 52/3m','Junkers','Germany',1932,18.9,29.25,1.9,8,'n3G',265,17],
 ['b247','Boeing 247D','Boeing','USA',1933,15.72,22.56,1.8,0,'lp2',322,10],
 ['dc2','Douglas DC-2','Douglas','USA',1934,18.9,25.9,2.2,8,'lp2',338,14],
-['b307','Boeing 307 Stratoliner','Boeing','USA',1938,22.66,32.61,3.6,0,'lp4',396,33],
+['b307','Boeing 307 Stratoliner','Boeing','USA',1938,22.66,32.61,3.6,0,'lp4',388,33],
 ['dc4','Douglas DC-4','Douglas','USA',1942,28.6,35.81,3.18,0,'lp4',451,80],
-['connie','Lockheed L-049 Constellation','Lockheed','USA',1943,29,37.49,3.53,0,'lp4X',607,60],
+['connie','Lockheed L-049 Constellation','Lockheed','USA',1943,29,37.49,3.53,0,'lp4X',531,60],
 ['dc6','Douglas DC-6B','Douglas','USA',1946,32.18,35.81,3.18,0,'lp4',507,82],
 ['b377','Boeing 377 Stratocruiser','Boeing','USA',1947,33.63,43.05,3.6,0,'lp4B',604,100],
 ['cv440','Convair 440 Metropolitan','Convair','USA',1947,24.84,32.1,2.9,0,'lp2',483,52],
@@ -144,7 +144,7 @@ const R = [
 ['trislander','Britten-Norman Trislander','Britten-Norman','UK',1970,15.01,16.15,1.3,0,'hp3G',290,17],
 ];
 // Types whose figures were checked against a reference while building this (see README)
-const CHECKED = new Set('cv990 tu114 tu204 il96 il86 yak42 vanguard s2000 l410 tu144 dc7 trident a306 a310 a318 a319 a320 a321 a333 a339 a343 a346 a359 a35k a388 b38m b712 b727 b732 b738 b744 b748 b752 b753 b763 b772 b77w b788 b789 b78x crj900 dc9 e145 e175 e190 e290 e295 a20n a21n md82 b741 b74s q400 atr72 atr42 dc3 conc wright cub cessna spit f16 sr71 x15'.split(' '));
+const CHECKED = new Set('comet tu104 caravelle b707 dc8 cv880 b720 tu124 vc10 bac111 il62 tu134 yak40 f28 tu154 dc10 l1011 mercure vfw614 b146 md11 crj200 md90 d328j an148 a223 c919 mc21 viscount britannia electra herald ys11 skyvan jet31 s330 dash7 s360 b1900 emb120 s340 atp il114 j41 d328 trimotor b247 dc2 b307 dc4 connie cv440 il14 islander trislander cv990 tu114 tu204 il96 il86 yak42 vanguard s2000 l410 tu144 dc7 trident a306 a310 a318 a319 a320 a321 a333 a339 a343 a346 a359 a35k a388 b38m b712 b727 b732 b738 b744 b748 b752 b753 b763 b772 b77w b788 b789 b78x crj900 dc9 e145 e175 e190 e290 e295 a20n a21n md82 b741 b74s q400 atr72 atr42 dc3 conc wright cub cessna spit f16 sr71 x15'.split(' '));
 
 const GLOW = ['#7fd4ff','#ff7a5c','#a98bff','#62f0c0','#ffd36b','#ff6fa8','#8fa8ff','#c8f26a','#ff9e4a','#6ee7ff'];
 const ENG = (l) => { const n = l.match(/\d/)[0], w = { 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four' }[n]; const where = l[0]==='w'?'under the wings':l[0]==='r'?'at the tail':l[0]==='b'?'inside the wing roots':l[0]==='t'?'two under the wings, one at the tail':l[0]==='o'?'on top of the wings':l[0]==='h'&&l[1]!=='p'?'under a high wing':''; return { n, w, where }; };

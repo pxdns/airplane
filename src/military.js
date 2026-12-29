@@ -1,11 +1,11 @@
 // Fighters, bombers and record machines. Shapes are fractions of the published length and span,
 // so one description draws both the 3D model and the hangar silhouette.
 // wing: [share of half-span, leading edge / length, chord / length]. y is in body diameters.
-const F = (id, name, maker, country, year, L, span, D, kmh, seats, eng, peak, col, shape, more = {}) => ({ id, name, maker, country, year, L, span, D, kmh, mph: Math.round(kmh * .621371), seats, eng, peak, col, shape, kind: 'Military', layout: 'mil', sweep: 40, glow: more.glow || '#ff8a5c', checked: ['f104', 'f106', 'b58', 'yf12', 'xb70'].includes(id), ...more });
+const F = (id, name, maker, country, year, L, span, D, kmh, seats, eng, peak, col, shape, more = {}) => ({ id, name, maker, country, year, L, span, D, kmh, mph: Math.round(kmh * .621371), seats, eng, peak, col, shape, kind: 'Military', layout: 'mil', sweep: 40, glow: more.glow || '#ff8a5c', checked: id !== 'rafale', ...more });
 export const MILITARY = [
-  F('me262', 'Messerschmitt Me 262', 'Messerschmitt', 'Germany', 1942, 10.6, 12.51, 1.35, 870, 1, 'Two Junkers Jumo 004 turbojets', 'The first jet fighter to go into service.', ['#5d6655', '#9aa5a6', '#474f43'],
+  F('me262', 'Messerschmitt Me 262', 'Messerschmitt', 'Germany', 1942, 10.6, 12.6, 1.35, 900, 1, 'Two Junkers Jumo 004 turbojets', 'The first jet fighter to go into service.', ['#5d6655', '#9aa5a6', '#474f43'],
     { wing: [[0, .37, .24], [.3, .40, .2], [1, .52, .075]], wy: -.28, stab: [[0, .85, .12], [.38, .89, .055]], sy: .42, fins: [{ le: .8, c: .17, H: .15, tip: .06, tan: .65 }], pods: [[.29, .32, .36, .042]], can: [.44, .62, .34], sq: 1.7, burn: 0, exh: 0 }),
-  F('x1', 'Bell X-1', 'Bell', 'USA', 1946, 9.45, 8.53, 1.45, 1541, 1, 'One XLR11 rocket, four chambers', 'Chuck Yeager took it through the sound barrier on 14 October 1947.', ['#e8641b', '#d9560f', '#e8641b'],
+  F('x1', 'Bell X-1', 'Bell', 'USA', 1946, 9.42, 8.53, 1.45, 1541, 1, 'One XLR11 rocket, four chambers', 'Chuck Yeager took it through the sound barrier on 14 October 1947.', ['#e8641b', '#d9560f', '#e8641b'],
     { wing: [[0, .40, .2], [1, .445, .1]], wy: -.02, stab: [[0, .8, .12], [.41, .83, .06]], sy: .72, fins: [{ le: .72, c: .22, H: .2, tip: .09, tan: .55 }], can: [.17, .33, .12], bullet: 1, noz: [0], nr: .2, flame: '#ffc27a' }, { kind: 'Legend', glow: '#ff9a4a', rec: 'First through the sound barrier, 14 October 1947' }),
   F('f86', 'F-86 Sabre', 'North American', 'USA', 1947, 11.44, 11.3, 1.5, 1080, 1, 'One General Electric J47 turbojet', 'An F-86A took the world speed record on 15 September 1948, below the speed of sound.', ['#cfd4da', '#c3c9d0', '#cfd4da'],
     { wing: [[0, .3, .28], [1, .67, .12]], wy: -.3, stab: [[0, .83, .13], [.33, .95, .06]], sy: .3, fins: [{ le: .72, c: .22, H: .2, tip: .1, tan: .85 }], can: [.2, .4, .42], inlet: .36, noz: [0], nr: .3, exh: 1, burn: 0, metal: 1 }, { glow: '#ffe08a', rec: 'World speed record, 15 September 1948' }),
