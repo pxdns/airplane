@@ -72,7 +72,8 @@ export function board(q, a) { const r = fromAngles(q.hd || 0, q.pitch || 0, q.ba
 const snap = (s) => ({ p: [...s.p], ...toAngles(s.r) });
 
 // One fixed step. turn and climb run from -1 to 1, thr from 0 to 1, boost is the afterburner or emergency power
-function tick(q, a, { turn, climb, thr, boost }, dt) {
+// bank, if given, is the steepest the stick may roll to. Free flight leaves it to the aircraft's size; the dogfight lets fighters roll near vertical
+function tick(q, a, { turn, climb, thr, boost, bank }, dt) {
   const s = q.s, k = a.k, u = s.u, U = Math.max(.5, Math.hypot(...u)), V = U / k, vh = [u[0] / U, u[1] / U, u[2] / U]; // u and U in game units, V the real airspeed
   const fwd = rot(s.r, [0, 0, -1]), up = rot(s.r, [0, 1, 0]), right = rot(s.r, [1, 0, 0]), ang = toAngles(s.r);
   const h = s.p[1] / k, rho = density(h), qd = .5 * rho * V * V, qS = qd * a.S;
@@ -91,7 +92,7 @@ function tick(q, a, { turn, climb, thr, boost }, dt) {
 
   // Control surfaces bite harder with airspeed: weak near the stall, firm at speed
   const bite = clamp(qd / (.5 * RHO0 * (1.8 * a.vs) ** 2), .12, 1.35), w = s.w, stalled = al > a.as;
-  const top = Math.min(1.25, .78 + a.n * .34), roll = 1.25 * a.n ** 1.6;
+  const top = bank || Math.min(1.25, .78 + a.n * .34), roll = 1.25 * a.n ** 1.6;
   let wantRoll = -clamp(turn, -1, 1) * roll; if (Math.abs(turn) < .02) wantRoll = -ang.bank * 1.4 * a.n; else if (ang.bank * Math.sign(-turn) > top) wantRoll = 0;
   w[2] += (wantRoll * bite - w[2]) * Math.min(1, 6 * a.n * dt);
   // The nose follows the flight path as it curves, and the stick sets how far above it the wing meets the air
